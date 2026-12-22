@@ -6,7 +6,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="DOMPET KELIX">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0F2544">
+    <!-- Favicon & PWA Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.json" />
     <title>DOMPET KELIX - Pencatatan Keuangan Pribadi</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -71,17 +75,22 @@
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 px-safe">
             <div class="flex flex-wrap justify-between items-center gap-2 py-2.5 sm:py-0 sm:h-16">
                 <!-- Logo DOMPET KELIX + Indikator Status Cloud -->
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
-                            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
-                            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="relative w-9 h-9 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
+                        <img src="./icon-192.png" alt="Logo DOMPET KELIX" class="h-9 w-9 rounded-xl object-contain bg-white shadow-sm"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+                        <!-- Fallback Inline SVG Monogram DK (#0F2544 & #10B981) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="hidden w-7 h-7" aria-hidden="true">
+                            <path d="M12 14h16c10 0 18 8 18 18s-8 18-18 18H12V14zm10 9v18h6c5 0 9-4 9-9s-4-9-9-9h-6z" fill="#0F2544"/>
+                            <path d="M36 14h9l-10 15 12 21h-9L29 33l7-19z" fill="#0F2544"/>
+                            <rect x="44" y="34" width="4" height="14" rx="1.5" fill="#10B981"/>
+                            <rect x="50" y="28" width="4" height="20" rx="1.5" fill="#10B981"/>
+                            <rect x="56" y="21" width="4" height="27" rx="1.5" fill="#10B981"/>
                         </svg>
                     </div>
                     <div class="min-w-0 flex flex-col">
-                        <span class="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 leading-tight truncate">
-                            DOMPET <span class="text-indigo-600">KELIX</span>
+                        <span class="font-extrabold text-sm sm:text-lg tracking-tight text-[#0F2544] leading-tight truncate">
+                            DOMPET <span class="text-[#10B981]">KELIX</span>
                         </span>
                         <div id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-amber-600 leading-tight">
                             <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -117,8 +126,8 @@
 
                     <!-- Tombol Cepat ke Form (Desktop) -->
                     <a href="#form-section"
-                        class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 active:scale-95 transition-all shadow-sm shadow-indigo-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 text-sm font-semibold text-white bg-[#0F2544] rounded-xl hover:bg-[#16345e] active:scale-95 transition-all shadow-sm shadow-slate-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 12h14"/>
                             <path d="M12 5v14"/>
                         </svg>
@@ -135,8 +144,8 @@
         <!-- Header Ringkas -->
         <header id="summary-section" class="scroll-mt-20 flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] sm:text-xs font-semibold mb-2.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10B981]/10 border border-[#10B981]/25 text-[#0F2544] text-[11px] sm:text-xs font-semibold mb-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
                     Sinkronisasi Cloud Real-Time (Firebase Firestore)
                 </div>
                 <h1 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
@@ -152,12 +161,12 @@
         <!-- 3 Kartu Ringkasan Utama -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
             <!-- Saldo Saat Ini -->
-            <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white shadow-lg">
-                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-indigo-500/20 blur-xl pointer-events-none"></div>
+            <div class="relative overflow-hidden bg-gradient-to-br from-[#0F2544] via-[#132f57] to-[#0a1a30] rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#10B981]/20 blur-xl pointer-events-none"></div>
                 <div class="flex items-center justify-between mb-3 sm:mb-4">
                     <span class="text-slate-300 text-xs sm:text-sm font-medium">Saldo Saat Ini</span>
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="20" height="14" x="2" y="5" rx="2"/>
                             <line x1="2" x2="22" y1="10" y2="10"/>
                         </svg>
@@ -207,12 +216,14 @@
             <!-- Formulir Tambah Transaksi (5 cols) -->
             <section id="form-section" class="scroll-mt-20 lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6">
                 <div class="flex items-center gap-2.5 mb-4 sm:mb-5">
-                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <div class="w-8 h-8 rounded-lg bg-[#0F2544]/10 text-[#0F2544] flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 5v14"/>
                             <path d="M5 12h14"/>
                         </svg>
                     </div>
+                    <h2 class="text-base sm:text-lg font-bold text-[#0F2544]">Tambah Transaksi Baru</h2>
+                </div>
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">Tambah Transaksi Baru</h2>
                 </div>
 
@@ -270,8 +281,8 @@
 
                     <!-- Tombol Simpan -->
                     <button type="submit" id="btnSubmitTx"
-                        class="w-full min-h-[48px] mt-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        class="w-full min-h-[48px] mt-2 py-3 px-4 bg-[#0F2544] hover:bg-[#16345e] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base rounded-xl shadow-md shadow-slate-300 transition-all flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
                             <polyline points="17 21 17 13 7 13 7 21"/>
                             <polyline points="7 3 7 8 15 8"/>
@@ -376,13 +387,13 @@
             </a>
 
             <a href="#form-section" class="flex flex-col items-center justify-center gap-1 active:scale-95 transition-all">
-                <div class="w-10 h-10 -mt-5 rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-300 flex items-center justify-center border-4 border-white">
+                <div class="w-10 h-10 -mt-5 rounded-full bg-[#0F2544] text-[#10B981] shadow-lg shadow-slate-400/50 flex items-center justify-center border-4 border-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14"/>
                         <path d="M12 5v14"/>
                     </svg>
                 </div>
-                <span class="text-[11px] font-semibold text-indigo-600">Catat</span>
+                <span class="text-[11px] font-semibold text-[#0F2544]">Catat</span>
             </a>
 
             <a href="#history-section" class="flex flex-col items-center justify-center gap-1 text-slate-600 hover:text-indigo-600 active:scale-95 transition-all">
