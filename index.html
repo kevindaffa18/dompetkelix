@@ -2,479 +2,436 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <title>DOMPET KELIX — Pencatatan Keuangan Pribadi</title>
-  <!-- Tailwind CSS CDN -->
+
+  <meta name="theme-color" content="#0F2544" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DOMPET KELIX" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            navy: {
-              DEFAULT: '#0F2544',
-              light: '#1A3B68',
-              deep: '#09172B'
+            kelix: {
+              navy: '#0F2544',
+              navyLight: '#1A3B68',
+              emerald: '#10B981',
+              emeraldDark: '#047857',
+              rose: '#E11D48',
+              bg: '#F4F7FA'
             }
           }
         }
       }
     };
   </script>
+
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       background-color: #F4F7FA;
       color: #0F172A;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      margin: 0;
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
+    input, select, textarea { font-size: 16px !important; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .hero-gradient { background: linear-gradient(135deg, #0F2544 0%, #1A3B68 100%); }
+    .touch-btn { min-height: 44px; }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding-top: var(--safe-top);
+    }
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding-bottom: var(--safe-bottom);
+    }
+    .modal-backdrop {
+      background: rgba(15, 37, 68, 0.65);
+      backdrop-filter: blur(5px);
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .numpad-key:active { transform: scale(0.95); }
 
-    /* Simulated HP vs Desktop Frame */
-    #appRoot.mode-hp {
-      max-width: 448px;
+    /* Mode Container: Mobile vs Desktop Manual Toggle */
+    body.mode-mobile #appShell {
+      max-width: 28rem;
       margin: 0 auto;
       min-height: 100vh;
+      box-shadow: 0 0 40px rgba(15, 37, 68, 0.08);
       background-color: #F4F7FA;
-      box-shadow: 0 0 40px rgba(15, 37, 68, 0.14);
-      position: relative;
+      padding-bottom: calc(92px + var(--safe-bottom));
     }
-    #appRoot.mode-hp #desktopSidebar { display: none !important; }
-    #appRoot.mode-hp #mobileBottomNav { display: flex !important; }
-    #appRoot.mode-hp #workspace { padding-bottom: 92px; }
-    #appRoot.mode-hp #desktopInlineAddCard { display: none !important; }
-    #appRoot.mode-hp #utamaTopGrid { grid-template-columns: 1fr !important; }
+    body.mode-mobile #desktopSidebar { display: none !important; }
+    body.mode-mobile #mainContentWrap { padding-left: 0 !important; }
+    body.mode-mobile #desktopInlineAddCard { display: none !important; }
+    body.mode-mobile #mobileBottomNav { display: block !important; }
+    body.mode-mobile #monthSummaryList { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+    body.mode-mobile #scheduleListGrid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
 
-    #appRoot.mode-desktop {
+    body.mode-desktop #appShell {
       max-width: 100%;
       min-height: 100vh;
       display: flex;
-      background-color: #F4F7FA;
+      padding-bottom: 32px;
     }
-    #appRoot.mode-desktop #desktopSidebar { display: flex !important; }
-    #appRoot.mode-desktop #mobileBottomNav { display: none !important; }
-    #appRoot.mode-desktop #workspace {
-      flex: 1;
-      min-width: 0;
-      padding-bottom: 40px;
-    }
-    #appRoot.mode-desktop #desktopInlineAddCard { display: block !important; }
-
-    /* Calendar Grid Cells */
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 0;
-      border-top: 1px solid #E2E8F0;
-      border-left: 1px solid #E2E8F0;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #FFFFFF;
-    }
-    .cal-cell {
-      position: relative;
-      min-height: 76px;
-      border-right: 1px solid #E2E8F0;
-      border-bottom: 1px solid #E2E8F0;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 0;
-      background: #FFFFFF;
-      overflow: hidden;
-    }
-    .cal-cell:hover { background-color: #F8FAFC; }
-    .cal-cell.is-other-month { background-color: #F8FAFC; opacity: 0.48; }
-    .cal-cell.is-today { background-color: #EFF6FF; }
-    .cal-cell.is-today .cal-day-num {
-      background-color: #0F2544;
-      color: #FFFFFF;
-    }
-
-    /* 30% Top Block Multi-day Event Banner */
-    .event-banner-zone {
-      height: 30%;
-      min-height: 22px;
-      width: 100%;
-      display: flex;
-      align-items: stretch;
-      position: relative;
-    }
-    .event-bar {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      padding: 0 4px;
-      color: #FFFFFF;
-      font-size: 9px;
-      font-weight: 700;
-      line-height: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .event-bar.ev-single { border-radius: 0 0 6px 6px; margin: 0 1px; width: calc(100% - 2px); }
-    .event-bar.ev-start { border-radius: 0; margin-left: 1px; width: calc(100% - 1px); }
-    .event-bar.ev-middle { border-radius: 0; margin: 0; width: 100%; }
-    .event-bar.ev-end { border-radius: 0; margin-right: 1px; width: calc(100% - 1px); }
-    .event-thumb {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.25);
-      border-radius: 4px;
-      font-size: 8px;
-      font-weight: 900;
-      padding: 2px 3px;
-      flex-shrink: 0;
-      letter-spacing: 0.02em;
-    }
-
-    /* Modal Animations */
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .modal-backdrop { animation: fadeIn 0.16s ease-out; }
-    .modal-sheet { animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
-
-    /* Tactile Numpad Buttons */
-    .num-key {
-      min-height: 52px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 1.15rem;
-      background: rgba(255, 255, 255, 0.09);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: transform 0.08s ease, background 0.12s ease;
-    }
-    .num-key:active {
-      transform: scale(0.95);
-      background: rgba(255, 255, 255, 0.22);
-    }
+    body.mode-desktop #desktopSidebar { display: flex !important; }
+    body.mode-desktop #mainContentWrap { padding-left: 16rem !important; flex: 1; min-width: 0; }
+    body.mode-desktop #desktopInlineAddCard { display: block !important; }
+    body.mode-desktop #mobileBottomNav { display: none !important; }
   </style>
 </head>
-<body>
+<body class="antialiased mode-mobile">
 
-  <!-- ROOT CONTAINER (Switches between mode-hp and mode-desktop) -->
-  <div id="appRoot" class="mode-hp">
+  <div id="appShell">
 
-    <!-- DESKTOP LEFT SIDEBAR (Exact Nav Order: Utama, Riwayat, +, Kalender, Jadwal) -->
-    <aside id="desktopSidebar" class="hidden w-64 shrink-0 flex-col bg-[#0F2544] text-white sticky top-0 h-screen p-5 justify-between border-r border-[#1A3B68]">
-      <div>
-        <!-- Sidebar Brand -->
-        <div class="flex items-center gap-3 mb-8 px-1">
-          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-base tracking-tight text-emerald-300">DK</div>
-          <div>
-            <div class="font-extrabold text-base tracking-tight leading-tight">DOMPET KELIX</div>
-            <div class="text-[11px] text-slate-300 font-medium">Keuangan Pribadi</div>
-          </div>
+    <!-- SIDEBAR KIRI (Mode Desktop: Utama, Riwayat, + Catat Transaksi, Kalender, Jadwal) -->
+    <aside id="desktopSidebar" class="hidden flex-col w-64 fixed inset-y-0 left-0 bg-[#0F2544] text-white z-40 shadow-xl">
+      <div class="px-5 h-20 flex items-center gap-3 border-b border-white/10">
+        <div class="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+          <svg viewBox="0 0 64 64" class="h-8 w-8" xmlns="http://www.w3.org/2000/svg" aria-label="DK Monogram">
+            <rect width="64" height="64" rx="12" fill="#FFFFFF"/>
+            <path d="M12 14h14c10 0 16 6 16 18s-6 18-16 18H12V14zm8 8v20h6c5 0 8-3 8-10s-3-10-8-10h-6z" fill="#0F2544"/>
+            <path d="M36 14h8v14l10-14h9L51 31l13 19h-9L44 35v15h-8V14z" fill="#10B981"/>
+          </svg>
         </div>
-
-        <!-- Sidebar Navigation -->
-        <nav class="space-y-1.5">
-          <button type="button" data-nav="utama" class="nav-btn-side w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
-            <span>Utama</span>
-          </button>
-          <button type="button" data-nav="riwayat" class="nav-btn-side w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Riwayat</span>
-          </button>
-
-          <!-- Prominent + Button -->
-          <div class="py-2">
-            <button type="button" id="desktopAddBtn" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-950/30 transition active:scale-[0.98]">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
-              <span>Catat Transaksi</span>
-            </button>
-          </div>
-
-          <button type="button" data-nav="kalender" class="nav-btn-side w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
-            <span>Kalender</span>
-          </button>
-          <button type="button" data-nav="jadwal" class="nav-btn-side w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span>Jadwal</span>
-          </button>
-        </nav>
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-tight text-white text-base">DOMPET KELIX</div>
+          <div class="text-[11px] font-medium text-emerald-300">Keuangan Pribadi</div>
+        </div>
       </div>
 
-      <div class="bg-white/10 rounded-2xl p-3.5 text-xs text-slate-200 space-y-1">
-        <div class="font-bold text-white flex items-center gap-1.5">
+      <nav class="flex-1 px-4 py-6 space-y-1.5">
+        <button type="button" data-nav="utama" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm bg-white/15 text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+          <span>Utama</span>
+        </button>
+
+        <button type="button" data-nav="riwayat" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Riwayat</span>
+        </button>
+
+        <button id="sidebarAddBtn" type="button" class="touch-btn w-full my-2 bg-[#10B981] hover:bg-[#059669] text-white font-extrabold text-sm rounded-xl py-3 px-4 shadow-lg flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>+ Catat Transaksi</span>
+        </button>
+
+        <button type="button" data-nav="kalender" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Kalender</span>
+        </button>
+
+        <button type="button" data-nav="jadwal" class="desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Jadwal</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10">
+        <div class="text-[11px] text-slate-300 text-center flex items-center justify-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          Tersimpan Lokal
+          <span>localStorage: dompet_kelix_v5</span>
         </div>
-        <div class="text-[11px] text-slate-300">Key: <span class="font-mono text-emerald-300">dompet_kelix_v6</span></div>
       </div>
     </aside>
 
-    <!-- MAIN WORKSPACE -->
-    <div id="workspace" class="flex-1 min-w-0 flex flex-col">
+    <!-- KONTEN UTAMA -->
+    <div id="mainContentWrap" class="flex-1 flex flex-col min-w-0">
 
-      <!-- STICKY TOP HEADER -->
-      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+      <!-- HEADER / TOP BAR -->
+      <header class="glass-nav sticky top-0 z-30 border-b border-slate-200/80 px-4 h-16 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl hero-gradient text-white flex items-center justify-center font-black text-sm tracking-tight shadow-sm shrink-0">DK</div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-extrabold text-[#0F2544] tracking-tight truncate">DOMPET KELIX</h1>
-            <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Pencatatan Keuangan Pribadi</p>
+          <div class="h-9 w-9 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+            <svg viewBox="0 0 64 64" class="h-7 w-7" xmlns="http://www.w3.org/2000/svg" aria-label="DK Monogram">
+              <rect width="64" height="64" rx="12" fill="#FFFFFF"/>
+              <path d="M12 14h14c10 0 16 6 16 18s-6 18-16 18H12V14zm8 8v20h6c5 0 8-3 8-10s-3-10-8-10h-6z" fill="#0F2544"/>
+              <path d="M36 14h8v14l10-14h9L51 31l13 19h-9L44 35v15h-8V14z" fill="#10B981"/>
+            </svg>
+          </div>
+          <div class="leading-tight truncate">
+            <div class="font-extrabold tracking-tight text-[#0F2544] text-sm sm:text-base truncate">DOMPET KELIX</div>
+            <div class="text-[10px] font-semibold text-emerald-600">Keuangan Pribadi</div>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <div id="headerDateLabel" class="text-[11px] sm:text-xs font-bold text-[#0F2544] bg-slate-100 px-2.5 py-1.5 rounded-lg tabular-nums">
-            Rab, 23 Des 2026
-          </div>
-          <!-- HP / Desktop Toggle Button -->
-          <button type="button" id="modeToggleBtn" title="Ganti Mode HP / Desktop"
-                  class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#0F2544] text-[11px] font-bold shadow-sm transition active:scale-95">
-            <svg id="modeIconPhone" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path stroke-linecap="round" d="M11 18h2"/></svg>
-            <svg id="modeIconDesktop" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>
-            <span id="modeLabel">HP</span>
+          <span id="headerTodayDate" class="text-[11px] font-bold bg-slate-100 text-[#0F2544] px-2.5 py-1.5 rounded-xl border border-slate-200/80"></span>
+          <button id="toggleLayoutModeBtn" type="button" title="Ganti Mode HP / Mode Desktop"
+                  class="h-9 px-2.5 rounded-xl bg-[#0F2544] hover:bg-[#1A3B68] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <svg id="modeIconPhone" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <svg id="modeIconDesktop" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span id="modeLabelText" class="hidden sm:inline">Desktop</span>
           </button>
         </div>
       </header>
 
-      <!-- MAIN VIEWS CONTAINER -->
-      <main class="p-4 space-y-5 flex-1">
+      <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-6">
 
-        <!-- ============================================== -->
-        <!-- VIEW 1: UTAMA (HOME DASHBOARD)                 -->
-        <!-- ============================================== -->
-        <section id="view-utama" class="space-y-5">
-          <!-- Top Bento Row: Hero + Desktop Inline Quick Add -->
-          <div id="utamaTopGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- ===================================== -->
+        <!-- TAB 1: UTAMA                          -->
+        <!-- ===================================== -->
+        <section id="viewUtama" class="space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div class="xl:col-span-7 space-y-5">
 
-            <!-- HERO BENTO BOX -->
-            <div class="lg:col-span-7 hero-gradient text-white rounded-3xl p-5 sm:p-6 shadow-lg shadow-[#0F2544]/15 flex flex-col justify-between gap-4 relative overflow-hidden">
-              <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
-              <div class="absolute -left-8 -bottom-12 w-36 h-36 rounded-full bg-emerald-400/10 pointer-events-none"></div>
+              <!-- 1 BENTO BOX RINGKASAN -->
+              <div class="bg-gradient-to-br from-[#0F2544] to-[#1A3B68] text-white rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="inline-flex bg-white/10 p-1 rounded-xl border border-white/10">
+                    <button type="button" data-scope="date" class="scope-pill px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-200 transition">Date</button>
+                    <button type="button" data-scope="month" class="scope-pill px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-200 transition">Month</button>
+                    <button type="button" data-scope="year" class="scope-pill px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-200 transition">Year</button>
+                    <button type="button" data-scope="all" class="scope-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#10B981] text-white transition">All</button>
+                  </div>
 
-              <div class="relative z-10 flex items-center justify-between gap-2 flex-wrap">
-                <!-- Sort Segmented Control -->
-                <div class="inline-flex bg-white/10 p-1 rounded-xl border border-white/10">
-                  <button type="button" data-hero-scope="date" class="hero-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Hari</button>
-                  <button type="button" data-hero-scope="month" class="hero-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Bulan</button>
-                  <button type="button" data-hero-scope="year" class="hero-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Tahun</button>
-                  <button type="button" data-hero-scope="all" class="hero-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Semua</button>
+                  <div class="flex items-center gap-1.5">
+                    <button id="togglePrivacyBtn" type="button" title="Sembunyikan/Tampilkan Saldo"
+                            class="h-8 w-8 rounded-lg bg-white/15 hover:bg-white/25 border border-white/10 flex items-center justify-center transition">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                    </button>
+                    <button id="shareSummaryWaBtn" type="button" title="Share Ringkasan ke WA"
+                            class="h-8 px-2.5 rounded-lg bg-[#10B981]/25 hover:bg-[#10B981]/40 border border-[#10B981]/40 text-emerald-100 text-[11px] font-bold flex items-center gap-1 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                      </svg>
+                      <span>Share WA</span>
+                    </button>
+                  </div>
                 </div>
 
-                <!-- Privacy Eye + Share WA -->
-                <div class="flex items-center gap-1.5">
-                  <button type="button" id="togglePrivacyBtn" title="Sembunyikan/Tampilkan Nominal"
-                          class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 transition">
-                    <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                    <svg id="eyeClosedIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>
-                  </button>
-                  <button type="button" id="shareWaBtn" title="Bagikan Ringkasan ke WhatsApp"
-                          class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold shadow-sm transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                    <span>WA</span>
-                  </button>
+                <div id="scopePickerBar" class="hidden flex items-center gap-2">
+                  <input id="scopeDateInput" type="date" class="hidden h-9 bg-white/15 text-white border border-white/20 rounded-xl px-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
+                  <input id="scopeMonthInput" type="month" class="hidden h-9 bg-white/15 text-white border border-white/20 rounded-xl px-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
+                  <select id="scopeYearInput" class="hidden h-9 bg-white/15 text-white border border-white/20 rounded-xl px-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981]"></select>
+                  <button id="scopeResetNowBtn" type="button" class="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-emerald-200 transition">Sekarang</button>
+                </div>
+
+                <div class="pt-1 pb-4 border-b border-white/15">
+                  <div id="bentoScopeLabel" class="text-[11px] font-bold uppercase tracking-widest text-slate-200">SALDO KESELURUHAN</div>
+                  <div id="bentoBalance" class="text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight mt-1">Rp 0</div>
+                  <div id="bentoCountLabel" class="text-xs font-semibold text-[#10B981] mt-1">0 transaksi tercatat</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">PEMASUKAN</div>
+                    <div id="bentoIncome" class="text-lg sm:text-xl font-extrabold text-white tabular-nums mt-1">Rp 0</div>
+                    <div id="bentoIncomeMeta" class="text-[11px] text-slate-300 mt-0.5">0 catatan</div>
+                  </div>
+                  <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-rose-300">PENGELUARAN</div>
+                    <div id="bentoExpense" class="text-lg sm:text-xl font-extrabold text-white tabular-nums mt-1">Rp 0</div>
+                    <div id="bentoExpenseMeta" class="text-[11px] text-slate-300 mt-0.5">0 catatan</div>
+                  </div>
                 </div>
               </div>
 
-              <div class="relative z-10">
-                <div class="text-xs text-slate-300 font-medium flex items-center gap-1.5">
-                  <span>Saldo Bersih</span>
-                  <span id="heroScopeLabel" class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold text-emerald-300">Desember 2026</span>
-                </div>
-                <div id="heroBalanceVal" class="text-3xl sm:text-4xl font-black tracking-tight tabular-nums mt-1">Rp 0</div>
-              </div>
-
-              <div class="relative z-10 grid grid-cols-2 gap-3 pt-1">
-                <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
-                  <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    Pemasukan
+              <!-- DIAGRAM LINGKARAN CHART.JS -->
+              <div class="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <h2 class="text-sm sm:text-base font-extrabold text-[#0F2544]">Distribusi Kategori</h2>
+                    <p id="chartScopeCaption" class="text-[11px] text-slate-500">Sesuai periode aktif di atas</p>
                   </div>
-                  <div id="heroIncomeVal" class="text-base sm:text-lg font-extrabold tabular-nums mt-1 text-white">Rp 0</div>
-                </div>
-                <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
-                  <div class="flex items-center gap-1.5 text-[11px] font-semibold text-rose-300">
-                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-                    Pengeluaran
+                  <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                    <button type="button" data-chart-mode="expense" class="chart-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#E11D48] text-white transition">Pengeluaran</button>
+                    <button type="button" data-chart-mode="income" class="chart-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 transition">Pemasukan</button>
+                    <button type="button" data-chart-mode="both" class="chart-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 transition">Keduanya</button>
                   </div>
-                  <div id="heroExpenseVal" class="text-base sm:text-lg font-extrabold tabular-nums mt-1 text-white">Rp 0</div>
+                </div>
+                <div class="relative h-64 flex items-center justify-center">
+                  <canvas id="categoryChart"></canvas>
+                  <div id="chartEmptyState" class="hidden text-center text-xs text-slate-400">
+                    Belum ada data pada periode &amp; kategori ini.
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- DESKTOP INLINE QUICK-ADD FORM (Hidden in HP mode) -->
-            <div id="desktopInlineAddCard" class="hidden lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-extrabold text-[#0F2544]">Catat Cepat (Desktop)</h2>
-                <div class="inline-flex bg-slate-100 p-1 rounded-xl">
-                  <button type="button" data-quick-type="expense" class="quick-type-btn px-3 py-1 rounded-lg text-[11px] font-bold transition">Keluar</button>
-                  <button type="button" data-quick-type="income" class="quick-type-btn px-3 py-1 rounded-lg text-[11px] font-bold transition">Masuk</button>
-                </div>
+            <!-- FORM TAMBAH INLINE (KHUSUS MODE DESKTOP) -->
+            <div id="desktopInlineAddCard" class="xl:col-span-5 bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-4">
+              <div>
+                <h2 class="text-base font-extrabold text-[#0F2544]">Tambah Data Cepat</h2>
+                <p class="text-xs text-slate-500">Input langsung dari halaman utama desktop.</p>
               </div>
-              <form id="desktopQuickForm" class="space-y-3">
-                <input type="hidden" id="quickType" value="expense" />
+              <form id="inlineTrxForm" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                  <button type="button" data-inline-type="expense" class="inline-type-btn py-2 rounded-lg text-xs font-extrabold bg-[#E11D48] text-white transition">Pengeluaran</button>
+                  <button type="button" data-inline-type="income" class="inline-type-btn py-2 rounded-lg text-xs font-extrabold text-slate-600 transition">Pemasukan</button>
+                </div>
+                <input type="hidden" id="inlineType" value="expense" />
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp)</label>
+                  <input id="inlineAmount" type="number" min="1" step="any" required placeholder="50000"
+                         class="touch-btn w-full border border-slate-200 rounded-xl px-3.5 py-2.5 tabular-nums font-bold focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
+                </div>
+
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Nominal (Rp)</label>
-                    <input id="quickAmount" type="number" min="1" required placeholder="50000"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+                    <select id="inlineCategory" class="touch-btn w-full border border-slate-200 rounded-xl px-3 py-2.5 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981]"></select>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Tanggal</label>
-                    <input id="quickDate" type="date" required
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal</label>
+                    <input id="inlineDate" type="date" required
+                           class="touch-btn w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Kategori</label>
-                    <select id="quickCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2544]"></select>
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Catatan</label>
-                    <input id="quickNote" type="text" placeholder="Opsional..."
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
-                  </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Catatan (Opsional)</label>
+                  <input id="inlineNote" type="text" placeholder="Contoh: Kopi susu / Gaji bulanan"
+                         class="touch-btn w-full border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
                 </div>
-                <button type="submit" id="quickSubmitBtn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm transition">
+
+                <button id="inlineSubmitBtn" type="submit" class="touch-btn w-full py-3 rounded-xl bg-[#E11D48] hover:bg-rose-700 text-white font-extrabold text-sm shadow-sm transition">
                   Simpan Pengeluaran
                 </button>
               </form>
             </div>
           </div>
 
-          <!-- CATEGORY DISTRIBUTION DOUGHNUT CHART -->
-          <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2 flex-wrap mb-4">
+          <!-- KALENDER KEUANGAN & EVENT DI HALAMAN UTAMA (Bawah Diagram Lingkaran) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 class="text-sm sm:text-base font-extrabold text-[#0F2544]">Distribusi Kategori</h2>
-                <p id="chartSubtitle" class="text-[11px] text-slate-500 font-medium">Ringkasan periode Desember 2026</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-[#0F2544]">Kalender Keuangan &amp; Event</h2>
+                <p class="text-xs text-slate-500">Klik tanggal untuk lihat, edit, hapus transaksi atau tambah event.</p>
               </div>
-              <div class="inline-flex bg-slate-100 p-1 rounded-xl">
-                <button type="button" data-chart-mode="expense" class="chart-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Pengeluaran</button>
-                <button type="button" data-chart-mode="income" class="chart-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Pemasukan</button>
-                <button type="button" data-chart-mode="both" class="chart-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Keduanya</button>
-              </div>
+              <button type="button" data-nav="kalender" class="text-xs font-bold text-[#0F2544] underline">Buka Tab Kalender →</button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-              <div class="sm:col-span-5 relative h-52 flex items-center justify-center">
-                <canvas id="categoryChart"></canvas>
-                <div id="chartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-xs font-medium">
-                  Belum ada data di periode ini
-                </div>
-              </div>
-              <div id="chartLegendList" class="sm:col-span-7 space-y-2 max-h-52 overflow-y-auto pr-1"></div>
-            </div>
+            <div id="calendarHomeContainer"></div>
           </div>
-
-          <!-- EMBEDDED CALENDAR KEUANGAN & EVENT (Directly below Doughnut Chart) -->
-          <div id="embeddedCalendarMount"></div>
         </section>
 
-        <!-- ============================================== -->
-        <!-- VIEW 2: RIWAYAT TRANSAKSI BERJENJANG           -->
-        <!-- ============================================== -->
-        <section id="view-riwayat" class="hidden space-y-4">
-          <!-- Month List Overview -->
-          <div id="riwayatMonthsView" class="space-y-4">
+        <!-- ===================================== -->
+        <!-- TAB 2: RIWAYAT (1 KOLOM DI HP)        -->
+        <!-- ===================================== -->
+        <section id="viewRiwayat" class="hidden space-y-4">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-[#0F2544]">Riwayat Transaksi per Bulan</h1>
+            <p class="text-xs text-slate-500">Klik salah satu bulan untuk membuka halaman detail lengkap.</p>
+          </div>
+          <div id="monthSummaryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- HALAMAN DETAIL BULAN (STICKY HERO BENTO BOX) -->
+        <section id="viewMonthDetail" class="hidden space-y-4">
+          <div class="sticky top-16 z-20 bg-[#F4F7FA]/95 backdrop-blur-md pt-2 pb-3 space-y-3 border-b border-slate-200/80">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-[#0F2544]">Riwayat Transaksi</h2>
-                <p class="text-xs text-slate-500">Pilih bulan untuk melihat rincian harian lengkap.</p>
-              </div>
+              <button id="backToMonthsBtn" type="button"
+                      class="touch-btn inline-flex items-center gap-2 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-extrabold text-[#0F2544] shadow-sm transition">
+                <span>← Kembali ke Daftar Bulan</span>
+              </button>
+              <span id="detailMonthBadge" class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#0F2544] text-white shadow-sm">Bulan</span>
             </div>
-            <div id="monthCardsContainer" class="grid grid-cols-1 gap-3"></div>
-          </div>
 
-          <!-- Month Detail View (Sticky Navy Bento + Date Separators) -->
-          <div id="riwayatDetailView" class="hidden space-y-4">
-            <div class="sticky top-[61px] z-20 bg-[#F4F7FA]/95 backdrop-blur-md pt-1 pb-3 space-y-3 border-b border-slate-200/70">
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" id="backToMonthsBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-[#0F2544] shadow-sm transition">
-                  ← Daftar Bulan
+            <div class="bg-gradient-to-br from-[#0F2544] to-[#1A3B68] text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-200">SALDO BERSIH BULAN INI</div>
+                  <div id="detailCountMeta" class="text-[11px] font-semibold text-emerald-300 mt-0.5">0 catatan</div>
+                </div>
+                <button id="shareDetailMonthWaBtn" type="button"
+                        class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-[#10B981]/25 hover:bg-[#10B981]/40 border border-[#10B981]/40 text-emerald-100 px-3 py-1.5 rounded-xl transition">
+                  <span>Share WA</span>
                 </button>
-                <span id="detailMonthTitle" class="px-3 py-1.5 rounded-full bg-[#0F2544] text-white text-xs font-extrabold">Desember 2026</span>
               </div>
-
-              <div class="hero-gradient text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Saldo Bersih Bulan Ini</span>
-                  <span id="detailTrxCount" class="text-[11px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full text-emerald-300">0 transaksi</span>
+              <div id="detailBalance" class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight border-b border-white/15 pb-3">Rp 0</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">PEMASUKAN</div>
+                  <div id="detailIncome" class="text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5">Rp 0</div>
                 </div>
-                <div id="detailNetVal" class="text-2xl sm:text-3xl font-black tabular-nums border-b border-white/15 pb-3">Rp 0</div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-                    <div class="text-[10px] font-semibold text-emerald-300 uppercase">Pemasukan</div>
-                    <div id="detailIncVal" class="text-sm sm:text-base font-extrabold tabular-nums">Rp 0</div>
-                  </div>
-                  <div class="bg-white/10 rounded-2xl p-2.5 border border-white/10">
-                    <div class="text-[10px] font-semibold text-rose-300 uppercase">Pengeluaran</div>
-                    <div id="detailExpVal" class="text-sm sm:text-base font-extrabold tabular-nums">Rp 0</div>
-                  </div>
+                <div class="bg-white/10 border border-white/10 rounded-2xl p-3">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-rose-300">PENGELUARAN</div>
+                  <div id="detailExpense" class="text-base sm:text-lg font-extrabold text-white tabular-nums mt-0.5">Rp 0</div>
                 </div>
-              </div>
-
-              <!-- Filter -->
-              <div class="grid grid-cols-3 gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shadow-sm">
-                <button type="button" data-detail-filter="all" class="detail-filter-btn py-2 rounded-lg text-xs font-extrabold transition">Semua</button>
-                <button type="button" data-detail-filter="income" class="detail-filter-btn py-2 rounded-lg text-xs font-extrabold transition">Pemasukan</button>
-                <button type="button" data-detail-filter="expense" class="detail-filter-btn py-2 rounded-lg text-xs font-extrabold transition">Pengeluaran</button>
               </div>
             </div>
 
-            <div id="monthDetailList" class="space-y-4"></div>
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-white border border-slate-200/80 rounded-2xl shadow-sm">
+              <button type="button" data-detail-filter="all" class="detail-filter-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#0F2544] text-white transition">Semua</button>
+              <button type="button" data-detail-filter="income" class="detail-filter-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">Pemasukan</button>
+              <button type="button" data-detail-filter="expense" class="detail-filter-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition">Pengeluaran</button>
+            </div>
           </div>
+
+          <div id="monthDetailGroups" class="space-y-5 pb-6"></div>
         </section>
 
-        <!-- ============================================== -->
-        <!-- VIEW 3: KALENDER (FULL TAB)                    -->
-        <!-- ============================================== -->
-        <section id="view-kalender" class="hidden space-y-4">
-          <div id="fullCalendarMount"></div>
-        </section>
-
-        <!-- ============================================== -->
-        <!-- VIEW 4: JADWAL RUTIN & TAGIHAN                 -->
-        <!-- ============================================== -->
-        <section id="view-jadwal" class="hidden space-y-4">
+        <!-- ===================================== -->
+        <!-- TAB 3: KALENDER                       -->
+        <!-- ===================================== -->
+        <section id="viewKalender" class="hidden space-y-5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-[#0F2544]">Jadwal Rutin & Tagihan</h2>
-              <p class="text-xs text-slate-500">Otomatis sinkron ke Kalender sesuai warna marking.</p>
+              <h1 class="text-lg sm:text-xl font-extrabold text-[#0F2544]">Kalender Keuangan &amp; Event</h1>
+              <p class="text-xs text-slate-500">Penanda <span class="text-[#10B981] font-bold">hijau</span> pemasukan, <span class="text-[#E11D48] font-bold">merah</span> pengeluaran, <span class="text-indigo-600 font-bold">ungu</span> event.</p>
             </div>
-            <button type="button" id="addScheduleBtn" class="px-3.5 py-2.5 rounded-xl bg-[#0F2544] hover:bg-[#1A3B68] text-white text-xs font-extrabold shadow-sm transition active:scale-95">
-              + Tambah Jadwal
+            <button id="openAddEventTopBtn" type="button" class="touch-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              + Event / Schedule
+            </button>
+          </div>
+          <div id="calendarTabContainer"></div>
+        </section>
+
+        <!-- ===================================== -->
+        <!-- TAB 4: JADWAL RUTIN & TAGIHAN         -->
+        <!-- ===================================== -->
+        <section id="viewJadwal" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h1 class="text-lg sm:text-xl font-extrabold text-[#0F2544]">Jadwal Rutin &amp; Tagihan</h1>
+              <p class="text-xs text-slate-500">Otomatis muncul sebagai pengingat — nominal, tanggal, durasi &amp; warna bebas diubah.</p>
+            </div>
+            <button id="openAddScheduleBtn" type="button" class="touch-btn px-4 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              + Jadwal
             </button>
           </div>
 
-          <!-- Filter Tabs -->
-          <div class="inline-flex bg-white border border-slate-200 p-1 rounded-xl shadow-sm">
-            <button type="button" data-sched-filter="all" class="sched-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition">Semua</button>
-            <button type="button" data-sched-filter="income" class="sched-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition">Pemasukan</button>
-            <button type="button" data-sched-filter="expense" class="sched-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition">Pengeluaran</button>
+          <div class="inline-flex bg-white border border-slate-200/80 p-1 rounded-xl shadow-sm">
+            <button type="button" data-sch-filter="all" class="sch-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0F2544] text-white transition">Semua</button>
+            <button type="button" data-sch-filter="income" class="sch-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 transition">Pemasukan</button>
+            <button type="button" data-sch-filter="expense" class="sch-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 transition">Pengeluaran</button>
           </div>
 
-          <!-- Schedule Cards Container -->
-          <div id="scheduleListContainer" class="space-y-3"></div>
-
-          <!-- Expand / Collapse Button (2 soonest by default) -->
-          <div id="scheduleToggleWrap" class="hidden flex justify-center">
-            <button type="button" id="scheduleToggleBtn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-[#0F2544] shadow-sm transition">
+          <div id="scheduleListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div id="scheduleToggleWrap" class="hidden text-center">
+            <button id="toggleMoreSchedulesBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0F2544] text-xs font-extrabold text-[#0F2544] shadow-sm transition">
               Tampilkan lebih banyak
             </button>
           </div>
@@ -483,226 +440,145 @@
       </main>
     </div>
 
-    <!-- MOBILE BOTTOM NAVIGATION BAR (Exact Order: Utama, Riwayat, +, Kalender, Jadwal) -->
-    <nav id="mobileBottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[448px] h-[72px] bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-2 items-center justify-around shadow-[0_-4px_20px_rgba(15,37,68,0.06)]">
-      <button type="button" data-nav="utama" class="nav-btn-bottom flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-[10px] font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
-        <span>Utama</span>
-      </button>
+    <!-- BOTTOM BAR (Mode HP: Utama, Riwayat, + Lingkaran, Kalender, Jadwal) -->
+    <nav id="mobileBottomNav" class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 border-t border-slate-200/80">
+      <div class="grid grid-cols-5 h-16 items-center px-1">
+        <button type="button" data-nav="utama" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[#0F2544] text-[10px] font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+          <span>Utama</span>
+        </button>
 
-      <button type="button" data-nav="riwayat" class="nav-btn-bottom flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-[10px] font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>Riwayat</span>
-      </button>
+        <button type="button" data-nav="riwayat" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Riwayat</span>
+        </button>
 
-      <!-- Center Prominent Circular Navy + Button -->
-      <button type="button" id="mobileAddBtn" aria-label="Tambah Transaksi"
-              class="-mt-6 w-14 h-14 rounded-full hero-gradient text-white flex items-center justify-center shadow-lg shadow-[#0F2544]/35 border-4 border-[#F4F7FA] active:scale-95 transition">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
-      </button>
+        <button id="mobileAddBtn" type="button" aria-label="Tambah Transaksi" class="flex flex-col items-center justify-center">
+          <div class="bg-[#0F2544] text-white rounded-full p-2.5 -mt-6 shadow-xl border-4 border-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </div>
+        </button>
 
-      <button type="button" data-nav="kalender" class="nav-btn-bottom flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-[10px] font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
-        <span>Kalender</span>
-      </button>
+        <button type="button" data-nav="kalender" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Kalender</span>
+        </button>
 
-      <button type="button" data-nav="jadwal" class="nav-btn-bottom flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-[10px] font-bold transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        <span>Jadwal</span>
-      </button>
+        <button type="button" data-nav="jadwal" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Jadwal</span>
+        </button>
+      </div>
     </nav>
   </div>
 
-  <!-- ================================================== -->
-  <!-- MODAL 1: DARK NAVY POPUP NUMPAD (ADD / EDIT TRX)   -->
-  <!-- ================================================== -->
-  <div id="numpadModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
-    <div class="w-full max-w-md hero-gradient text-white rounded-t-[32px] sm:rounded-[32px] p-5 shadow-2xl modal-sheet max-h-[95vh] overflow-y-auto no-scrollbar">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="numpadModalTitle" class="text-sm font-extrabold tracking-wide uppercase text-slate-200">Catat Transaksi</h3>
-        <button type="button" id="closeNumpadBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm font-bold">✕</button>
-      </div>
-
-      <!-- Segmented Type Toggle -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-white/10 rounded-2xl mb-3">
-        <button type="button" data-np-type="expense" class="np-type-btn py-2.5 rounded-xl text-xs font-extrabold transition">Pengeluaran</button>
-        <button type="button" data-np-type="income" class="np-type-btn py-2.5 rounded-xl text-xs font-extrabold transition">Pemasukan</button>
-      </div>
-
-      <!-- Display -->
-      <div class="bg-white/10 border border-white/10 rounded-2xl px-4 py-3 mb-3 text-right">
-        <div class="text-[11px] text-slate-300 font-medium">Nominal (Rupiah)</div>
-        <div id="npDisplay" class="text-3xl font-black tabular-nums tracking-tight text-white mt-0.5">Rp 0</div>
-      </div>
-
-      <!-- Date, Category + Manage, Note -->
-      <div class="grid grid-cols-2 gap-2 mb-2.5">
-        <div>
-          <label class="block text-[10px] font-bold text-slate-300 uppercase mb-1">Tanggal</label>
-          <input id="npDate" type="date" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+  <!-- MODAL POP-UP INPUT / EDIT TRANSAKSI (DARK NAVY + NUMPAD) -->
+  <div id="trxModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#0F2544] text-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[94vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="grid grid-cols-2 p-1 bg-white/10 rounded-xl flex-1 max-w-[240px]">
+          <button type="button" data-type="expense" class="trx-type-btn py-2 px-3 rounded-lg text-xs font-extrabold bg-[#E11D48] text-white shadow-sm transition">Pengeluaran</button>
+          <button type="button" data-type="income" class="trx-type-btn py-2 px-3 rounded-lg text-xs font-extrabold text-slate-300 transition">Pemasukan</button>
         </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-[10px] font-bold text-slate-300 uppercase">Kategori</label>
-            <button type="button" id="toggleNpCatMgrBtn" class="text-[10px] font-extrabold text-emerald-300 hover:underline">+ Kategori</button>
+        <button id="cancelTrxModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 transition">Batal</button>
+      </div>
+
+      <div class="bg-[#1A3B68]/70 border border-white/15 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+        <span class="text-sm font-bold text-[#10B981]">Rp</span>
+        <span id="numpadDisplay" class="text-3xl font-extrabold tabular-nums tracking-tight text-white">0</span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-300">Kategori</span>
+          <div class="flex items-center gap-1.5">
+            <button id="catAddBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white transition">+ Baru</button>
+            <button id="catDeleteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-[11px] font-bold text-rose-200 transition">Hapus</button>
           </div>
-          <select id="npCategory" class="w-full px-2.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400"></select>
+        </div>
+        <div id="categoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="catInlineForm" class="hidden flex gap-2 pt-1">
+          <input id="catInlineInput" type="text" placeholder="Nama kategori baru..."
+                 class="flex-1 bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
+          <button id="catInlineSaveBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#10B981] text-white text-xs font-bold">OK</button>
+          <button id="catInlineCancelBtn" type="button" class="px-2.5 py-2 rounded-xl bg-white/10 text-slate-300 text-xs font-bold">✕</button>
         </div>
       </div>
 
-      <!-- Inline Add / Delete Category Panel -->
-      <div id="npCatMgrPanel" class="hidden bg-white/10 border border-white/15 rounded-2xl p-2.5 mb-2.5 space-y-2">
-        <div class="flex gap-1.5">
-          <input id="npNewCatInput" type="text" placeholder="Nama kategori baru..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-white text-[#0F2544] text-xs font-bold focus:outline-none" />
-          <button type="button" id="npAddCatBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-extrabold">Tambah</button>
-        </div>
-        <div id="npCatDeleteList" class="flex flex-wrap gap-1.5"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="trxDateInput" type="date"
+               class="bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
+        <input id="trxNoteInput" type="text" placeholder="Catatan (opsional)"
+               class="bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
       </div>
 
-      <input id="npNote" type="text" placeholder="Catatan singkat (opsional)..."
-             class="w-full px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-white placeholder-slate-300 text-xs font-medium mb-3 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-
-      <!-- Tactile Numpad -->
-      <div class="grid grid-cols-3 gap-2 mb-3">
-        <button type="button" data-key="1" class="num-key">1</button>
-        <button type="button" data-key="2" class="num-key">2</button>
-        <button type="button" data-key="3" class="num-key">3</button>
-        <button type="button" data-key="4" class="num-key">4</button>
-        <button type="button" data-key="5" class="num-key">5</button>
-        <button type="button" data-key="6" class="num-key">6</button>
-        <button type="button" data-key="7" class="num-key">7</button>
-        <button type="button" data-key="8" class="num-key">8</button>
-        <button type="button" data-key="9" class="num-key">9</button>
-        <button type="button" data-key="000" class="num-key text-base">000</button>
-        <button type="button" data-key="0" class="num-key">0</button>
-        <button type="button" data-key="back" class="num-key text-base text-rose-300">⌫</button>
+      <div class="grid grid-cols-3 gap-2.5 pt-1">
+        <button type="button" data-key="1" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">1</button>
+        <button type="button" data-key="2" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">2</button>
+        <button type="button" data-key="3" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">3</button>
+        <button type="button" data-key="4" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">4</button>
+        <button type="button" data-key="5" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">5</button>
+        <button type="button" data-key="6" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">6</button>
+        <button type="button" data-key="7" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">7</button>
+        <button type="button" data-key="8" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">8</button>
+        <button type="button" data-key="9" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">9</button>
+        <button type="button" data-key="000" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-base font-extrabold text-[#10B981] transition">000</button>
+        <button type="button" data-key="0" class="numpad-key h-12 rounded-xl bg-white/10 hover:bg-white/20 text-xl font-extrabold transition">0</button>
+        <button type="button" data-key="backspace" aria-label="Hapus digit" class="numpad-key h-12 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 flex items-center justify-center transition">⌫</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-key="clear" class="py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-extrabold">Clear</button>
-        <button type="button" id="npSaveBtn" class="col-span-2 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-extrabold shadow-lg transition">Simpan Transaksi</button>
-      </div>
+      <button id="saveTrxBtn" type="button" class="touch-btn w-full py-3.5 rounded-2xl bg-[#E11D48] hover:bg-rose-700 text-white font-extrabold text-base shadow-lg transition">
+        Simpan Pengeluaran
+      </button>
     </div>
   </div>
 
-  <!-- ================================================== -->
-  <!-- MODAL 2: DATE DETAIL MODAL (CALENDAR CLICK)        -->
-  <!-- ================================================== -->
-  <div id="dateDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl modal-sheet max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-        <div>
-          <h3 id="dateDetailTitle" class="text-base font-extrabold text-[#0F2544]">23 Desember 2026</h3>
-          <p id="dateDetailSubtitle" class="text-[11px] text-slate-500 font-medium">Ringkasan transaksi, jadwal & event</p>
-        </div>
-        <button type="button" id="closeDateDetailBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
-      </div>
-
-      <div id="dateDetailBody" class="space-y-4 overflow-y-auto flex-1 pr-0.5"></div>
-
-      <!-- Quick Action Footer -->
-      <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100">
-        <button type="button" id="ddAddIncomeBtn" class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-extrabold transition">+ Pemasukan</button>
-        <button type="button" id="ddAddExpenseBtn" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-extrabold transition">+ Pengeluaran</button>
-        <button type="button" id="ddAddEventBtn" class="py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold transition">+ Event</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================================================== -->
-  <!-- MODAL 3: EVENT ADD / EDIT (MULTI-DAY + COLOR)      -->
-  <!-- ================================================== -->
-  <div id="eventModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl modal-sheet space-y-4">
+  <!-- MODAL TAMBAH / EDIT JADWAL RUTIN -->
+  <div id="scheduleModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="eventModalTitle" class="text-base font-extrabold text-[#0F2544]">Tambah Event Kalender</h3>
-        <button type="button" id="closeEventModalBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
+        <div>
+          <h3 id="schModalTitle" class="text-base font-extrabold text-[#0F2544]">Tambah Jadwal Rutin</h3>
+          <p class="text-xs text-slate-500">Atur pengingat, durasi, dan penanda warna jadwal.</p>
+        </div>
+        <button id="closeScheduleModalBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 font-bold">✕</button>
       </div>
-
-      <form id="eventForm" class="space-y-3.5">
-        <input type="hidden" id="evId" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Judul Event</label>
-          <input id="evTitle" type="text" required placeholder="Misal: Bazaar Akhir Tahun, Trip Jogja..."
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Mulai</label>
-            <input id="evStartDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Selesai</label>
-            <input id="evEndDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Warna Marking</label>
-          <div id="evColorSwatches" class="flex items-center gap-2.5 flex-wrap"></div>
-          <input type="hidden" id="evColor" value="#7C3AED" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Catatan (Opsional)</label>
-          <textarea id="evNote" rows="2" placeholder="Detail lokasi, budget, atau rencana..."
-                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F2544]"></textarea>
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="button" id="cancelEventBtn" class="w-1/3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
-          <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-[#0F2544] hover:bg-[#1A3B68] text-white text-xs font-extrabold shadow-sm">Simpan Event</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================================================== -->
-  <!-- MODAL 4: JADWAL RUTIN ADD / EDIT                   -->
-  <!-- ================================================== -->
-  <div id="scheduleModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
-    <div class="bg-white w-full max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 shadow-2xl modal-sheet max-h-[92vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="scheduleModalTitle" class="text-base font-extrabold text-[#0F2544]">Tambah Jadwal Rutin</h3>
-        <button type="button" id="closeScheduleModalBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
-      </div>
-
       <form id="scheduleForm" class="space-y-3">
-        <input type="hidden" id="schedId" />
+        <input type="hidden" id="schEditId" />
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
-          <button type="button" data-sc-type="expense" class="sc-type-btn py-2 rounded-lg text-xs font-extrabold transition">Tagihan / Keluar</button>
-          <button type="button" data-sc-type="income" class="sc-type-btn py-2 rounded-lg text-xs font-extrabold transition">Gaji / Masuk</button>
+          <button type="button" data-sch-type="expense" class="sch-type-btn py-2 rounded-lg text-xs font-extrabold bg-[#E11D48] text-white">Tagihan / Keluar</button>
+          <button type="button" data-sch-type="income" class="sch-type-btn py-2 rounded-lg text-xs font-extrabold text-slate-600">Gaji / Masuk</button>
         </div>
-        <input type="hidden" id="schedType" value="expense" />
+        <input type="hidden" id="schType" value="expense" />
 
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Nama Jadwal</label>
-          <input id="schedName" type="text" required placeholder="Misal: Listrik & WiFi, Gaji Pokok..."
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
+          <input id="schTitle" type="text" required placeholder="Contoh: Langganan Google One / Gaji Bulanan" class="touch-btn w-full border border-slate-200 rounded-xl px-3.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Default (Rp)</label>
-            <input id="schedAmount" type="number" min="1" required placeholder="150000"
-                   class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
+            <input id="schAmount" type="number" min="1" required placeholder="29000" class="touch-btn w-full border border-slate-200 rounded-xl px-3.5 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal tiap bulan</label>
-            <input id="schedDay" type="number" min="1" max="31" required placeholder="1-31"
-                   class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
+            <input id="schDay" type="number" min="1" max="31" required placeholder="25" class="touch-btn w-full border border-slate-200 rounded-xl px-3.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
-            <select id="schedCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2544]"></select>
+            <select id="schCategory" class="touch-btn w-full border border-slate-200 rounded-xl px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#10B981]"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Ingatkan Sebelumnya</label>
-            <select id="schedReminder" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2544]">
-              <option value="0">Hari H (H-0)</option>
-              <option value="1">1 Hari (H-1)</option>
-              <option value="3" selected>3 Hari (H-3)</option>
-              <option value="7">7 Hari (H-7)</option>
+            <select id="schReminder" class="touch-btn w-full border border-slate-200 rounded-xl px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#10B981]">
+              <option value="0">H-0 (Hari H)</option>
+              <option value="1">H-1</option>
+              <option value="3" selected>H-3</option>
+              <option value="7">H-7</option>
             </select>
           </div>
         </div>
@@ -710,11 +586,11 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Mulai Bulan</label>
-            <input id="schedStartMonth" type="month" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F2544]" />
+            <input id="schStartMonth" type="month" required class="touch-btn w-full border border-slate-200 rounded-xl px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#10B981]" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Durasi Jadwal</label>
-            <select id="schedDuration" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2544]">
+            <select id="schDuration" class="touch-btn w-full border border-slate-200 rounded-xl px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#10B981]">
               <option value="forever">Selamanya</option>
               <option value="1">1 bulan</option>
               <option value="3">3 bulan</option>
@@ -725,1178 +601,876 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Marking by Color (Sinkron ke Kalender)</label>
-          <div id="schedColorSwatches" class="flex items-center gap-2.5 flex-wrap"></div>
-          <input type="hidden" id="schedColor" value="#E11D48" />
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Marking by Color</label>
+          <div id="schColorPicker" class="flex items-center gap-2.5"></div>
+          <input type="hidden" id="schColor" value="#E11D48" />
         </div>
 
-        <div class="flex gap-2 pt-1">
-          <button type="button" id="cancelScheduleBtn" class="w-1/3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
-          <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-[#0F2544] hover:bg-[#1A3B68] text-white text-xs font-extrabold shadow-sm">Simpan Jadwal</button>
+        <div class="flex gap-2 pt-2">
+          <button id="cancelScheduleModalBtn" type="button" class="touch-btn w-1/3 border border-slate-200 text-slate-600 rounded-xl text-sm font-bold hover:bg-slate-50">Batal</button>
+          <button type="submit" class="touch-btn w-2/3 bg-[#10B981] hover:bg-emerald-600 text-white rounded-xl text-sm font-extrabold shadow-sm">Simpan Jadwal</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ================================================== -->
-  <!-- MODAL 5: SHARE WHATSAPP SUMMARY                    -->
-  <!-- ================================================== -->
-  <div id="waModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl modal-sheet space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-[#0F2544]">Ringkasan WhatsApp</h3>
-        <button type="button" id="closeWaModalBtn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-sm font-bold flex items-center justify-center">✕</button>
+  <!-- MODAL DETAIL TANGGAL KALENDER -->
+  <div id="dayDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="dayDetailTitle" class="text-base font-extrabold text-[#0F2544]">Detail Tanggal</h3>
+          <p class="text-[11px] text-slate-500">Edit / hapus langsung transaksi atau tambah baru.</p>
+        </div>
+        <button id="closeDayDetailBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 font-bold">✕</button>
       </div>
-      <textarea id="waTextArea" rows="7" class="w-full border border-slate-200 rounded-2xl p-3 text-xs font-mono bg-slate-50 focus:outline-none"></textarea>
-      <div class="flex gap-2">
-        <button type="button" id="copyWaBtn" class="w-1/2 py-2.5 rounded-xl border border-[#0F2544] text-[#0F2544] text-xs font-extrabold hover:bg-slate-50">Salin Teks</button>
-        <a id="openWaLinkBtn" target="_blank" rel="noopener" class="w-1/2 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">Kirim ke WA</a>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="quickAddIncomeBtn" type="button" class="py-2.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#047857] text-[11px] font-extrabold">+ Pemasukan</button>
+        <button id="quickAddOutcomeBtn" type="button" class="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[#E11D48] text-[11px] font-extrabold">+ Pengeluaran</button>
+        <button id="quickAddEventBtn" type="button" class="py-2.5 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold">+ Event</button>
+      </div>
+
+      <form id="inlineEventForm" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3 space-y-2">
+        <input id="eventTitleInput" type="text" required placeholder="Nama event / pengingat" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <input id="eventNoteInput" type="text" placeholder="Catatan pengingat (misal: besok catat pendapatan)" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex gap-2">
+          <button type="button" id="cancelInlineEventBtn" class="flex-1 py-2 rounded-xl bg-white text-slate-600 text-xs font-bold border border-slate-200">Batal</button>
+          <button type="submit" class="flex-1 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Simpan Event</button>
+        </div>
+      </form>
+
+      <div class="space-y-3">
+        <div>
+          <div class="text-xs font-extrabold text-indigo-700 mb-1.5">Schedule / Event</div>
+          <div id="dayDetailEvents" class="space-y-1.5 text-xs"></div>
+        </div>
+        <div>
+          <div class="text-xs font-extrabold text-[#0F2544] mb-1.5">Transaksi Tanggal Ini</div>
+          <div id="dayDetailTrx" class="space-y-1.5 text-xs"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================================================== -->
-  <!-- MODAL 6: CUSTOM CONFIRM DELETE                     -->
-  <!-- ================================================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl modal-sheet text-center space-y-3">
-      <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto font-black text-lg">!</div>
-      <h3 class="text-sm font-extrabold text-[#0F2544]">Konfirmasi Hapus</h3>
-      <p id="confirmMsg" class="text-xs text-slate-600">Yakin ingin menghapus item ini?</p>
-      <div class="flex gap-2 pt-1">
-        <button type="button" id="confirmCancelBtn" class="w-1/2 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">Batal</button>
-        <button type="button" id="confirmOkBtn" class="w-1/2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Hapus</button>
+  <!-- MODAL SHARE WA -->
+  <div id="waModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-[#0F2544]">Share Ringkasan ke WhatsApp</h3>
+        <button id="closeWaModalBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-2">✕</button>
+      </div>
+      <textarea id="waTextArea" rows="6" class="w-full border border-slate-200 rounded-xl p-3 text-xs font-mono bg-slate-50"></textarea>
+      <div class="flex gap-2">
+        <button id="copyWaBtn" type="button" class="touch-btn flex-1 border border-[#0F2544] text-[#0F2544] rounded-xl text-xs font-bold hover:bg-slate-50">Salin Teks</button>
+        <a id="openWaLinkBtn" target="_blank" rel="noopener" class="touch-btn flex-1 bg-[#10B981] hover:bg-[#059669] text-white rounded-xl text-xs font-extrabold flex items-center justify-center">Buka WhatsApp</a>
       </div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] bg-[#0F2544] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/10"></div>
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-[#0F2544] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/10"></div>
 
   <script>
-    (function () {
-      const STORAGE_KEY = "dompet_kelix_v6";
-      const TODAY_STR = "2026-12-23";
-      const MONTH_NAMES = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-      const DAY_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-      const MARKING_COLORS = [
-        { hex: "#7C3AED", label: "Purple" },
-        { hex: "#2563EB", label: "Blue" },
-        { hex: "#10B981", label: "Emerald" },
-        { hex: "#D97706", label: "Amber" },
-        { hex: "#E11D48", label: "Rose" },
-        { hex: "#0D9488", label: "Teal" }
-      ];
-      const CHART_PALETTE = ["#0F2544", "#E11D48", "#10B981", "#2563EB", "#D97706", "#7C3AED", "#0D9488", "#64748B"];
+    const STORAGE_KEY = "dompet_kelix_v5";
+    const MONTH_NAMES = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const DAY_LABELS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const COLOR_OPTIONS = ["#E11D48", "#10B981", "#0F2544", "#6366F1", "#F59E0B", "#0EA5E9"];
 
-      // Pre-seeded rich sample data for December 2026
-      const DEFAULT_STATE = {
-        categories: {
-          expense: ["Makan & Minum", "Belanja", "Transportasi", "Tagihan", "Hiburan", "Langganan"],
-          income: ["Gaji", "Freelance", "Bonus", "Investasi"]
-        },
-        transactions: [
-          { id: "tx-1", type: "income", amount: 8500000, date: "2026-12-01", category: "Gaji", note: "Saldo awal & gaji bulan lalu" },
-          { id: "tx-2", type: "expense", amount: 145000, date: "2026-12-03", category: "Makan & Minum", note: "Kopi & makan siang tim" },
-          { id: "tx-3", type: "expense", amount: 320000, date: "2026-12-06", category: "Belanja", note: "Groceries mingguan" },
-          { id: "tx-4", type: "expense", amount: 49000, date: "2026-12-10", category: "Langganan", note: "Langganan Drive 2TB" },
-          { id: "tx-5", type: "income", amount: 2250000, date: "2026-12-14", category: "Freelance", note: "Desain landing page klien" },
-          { id: "tx-6", type: "expense", amount: 185000, date: "2026-12-18", category: "Transportasi", note: "Bensin & tol akhir tahun" },
-          { id: "tx-7", type: "expense", amount: 650000, date: "2026-12-20", category: "Tagihan", note: "Listrik & WiFi rumah" },
-          { id: "tx-8", type: "expense", amount: 95000, date: "2026-12-23", category: "Makan & Minum", note: "Sarapan & kopi pagi" }
-        ],
-        schedules: [
-          { id: "sc-1", type: "income", name: "Gaji Pokok", amount: 9000000, day: 25, category: "Gaji", reminderDays: 3, startMonth: "2026-01", duration: "forever", color: "#10B981", paused: false },
-          { id: "sc-2", type: "expense", name: "Langganan Drive", amount: 49000, day: 10, category: "Langganan", reminderDays: 1, startMonth: "2026-01", duration: "forever", color: "#E11D48", paused: false },
-          { id: "sc-3", type: "expense", name: "Listrik & WiFi", amount: 650000, day: 20, category: "Tagihan", reminderDays: 3, startMonth: "2026-01", duration: "forever", color: "#D97706", paused: false },
-          { id: "sc-4", type: "income", name: "Freelance Retainer", amount: 3000000, day: 28, category: "Freelance", reminderDays: 7, startMonth: "2026-10", duration: "6", color: "#2563EB", paused: false }
-        ],
-        events: [
-          { id: "ev-1", title: "Bazaar Akhir Tahun", startDate: "2026-12-18", endDate: "2026-12-20", color: "#7C3AED", note: "Booth kreatif di pusat kota, siapkan modal cetak & snack." },
-          { id: "ev-2", title: "Trip Jogja", startDate: "2026-12-26", endDate: "2026-12-27", color: "#2563EB", note: "Liburan akhir pekan bersama teman-teman." }
-        ]
-      };
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const currentMonthKey = todayStr.slice(0, 7);
+    const currentYearStr = String(now.getFullYear());
 
-      // State
-      let state = loadState();
-      let viewMode = "hp"; // "hp" | "desktop"
-      let activeTab = "utama"; // "utama" | "riwayat" | "kalender" | "jadwal"
-      let heroScope = "month"; // "date" | "month" | "year" | "all"
-      let chartMode = "expense"; // "expense" | "income" | "both"
-      let hideNominal = false;
-      let calYear = 2026;
-      let calMonth = 11; // 0-indexed (11 = December)
-      let selectedDate = TODAY_STR;
-      let selectedDetailMonth = null;
-      let detailTypeFilter = "all";
-      let schedFilter = "all";
-      let schedExpanded = false;
-      let categoryChartInstance = null;
-      let npEditingId = null;
-      let npType = "expense";
-      let npDigits = "0";
-      let confirmCallback = null;
+    const defaultData = {
+      categories: {
+        expense: ["Makanan", "Kopi / Jajan", "Transportasi", "Langganan", "Tagihan", "Belanja", "Lainnya"],
+        income: ["Gaji", "Freelance", "Event", "Bonus", "Investasi", "Lainnya"]
+      },
+      transactions: [
+        { id: "dk-1", type: "income", category: "Gaji", amount: 6500000, date: "2026-12-01", note: "Gaji Desember 2026" },
+        { id: "dk-2", type: "expense", category: "Tagihan", amount: 450000, date: "2026-12-05", note: "Listrik & Internet" },
+        { id: "dk-3", type: "expense", category: "Langganan", amount: 170000, date: "2026-12-10", note: "Google One 2TB" },
+        { id: "dk-4", type: "expense", category: "Makanan", amount: 45000, date: "2026-12-22", note: "Makan siang" },
+        { id: "dk-5", type: "expense", category: "Kopi / Jajan", amount: 28000, date: "2026-12-22", note: "Kopi susu" },
+        { id: "dk-6", type: "income", category: "Freelance", amount: 1200000, date: "2026-12-23", note: "Project desain UI" },
+        { id: "dk-7", type: "expense", category: "Transportasi", amount: 50000, date: "2026-12-23", note: "Bensin motor" },
+        { id: "dk-8", type: "income", category: "Gaji", amount: 6500000, date: "2026-11-25", note: "Gaji November 2026" },
+        { id: "dk-9", type: "expense", category: "Belanja", amount: 380000, date: "2026-11-28", note: "Belanja bulanan" }
+      ],
+      schedules: [
+        { id: "sch-1", type: "income", title: "GAJI POKOK", category: "Gaji", amount: 6500000, day: 25, reminderDays: 1, startMonth: "2026-12", duration: "forever", color: "#10B981", active: true },
+        { id: "sch-2", type: "expense", title: "Langganan Google One", category: "Langganan", amount: 170000, day: 28, reminderDays: 3, startMonth: "2026-12", duration: "forever", color: "#E11D48", active: true },
+        { id: "sch-3", type: "expense", title: "Internet Rumah", category: "Tagihan", amount: 350000, day: 5, reminderDays: 3, startMonth: "2026-12", duration: "12", color: "#6366F1", active: true },
+        { id: "sch-4", type: "income", title: "Retainer Freelance", category: "Freelance", amount: 1500000, day: 10, reminderDays: 1, startMonth: "2026-12", duration: "6", color: "#0EA5E9", active: true }
+      ],
+      events: [
+        { id: "ev-1", date: "2026-12-26", title: "Event Bazar Akhir Tahun", note: "Besok ingat catat pendapatan event" },
+        { id: "ev-2", date: "2027-01-12", title: "Workshop Desain", note: "Rekap pemasukan peserta" }
+      ]
+    };
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_STATE);
-          const parsed = JSON.parse(raw);
-          return {
-            categories: parsed.categories || structuredClone(DEFAULT_STATE.categories),
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
-            events: Array.isArray(parsed.events) ? parsed.events : []
-          };
-        } catch {
-          return structuredClone(DEFAULT_STATE);
-        }
-      }
+    let data = loadData();
+    let state = {
+      layoutMode: localStorage.getItem("dompet_kelix_layout") || (window.innerWidth >= 1024 ? "desktop" : "mobile"),
+      activeView: "utama",
+      bentoScope: "all",
+      scopeDate: todayStr,
+      scopeMonth: currentMonthKey,
+      scopeYear: currentYearStr,
+      chartMode: "expense",
+      detailMonth: null,
+      detailFilter: "all",
+      schFilter: "all",
+      schShowAll: false,
+      calYear: now.getFullYear(),
+      calMonth: now.getMonth(),
+      selectedCalDate: todayStr,
+      hideBalance: localStorage.getItem("dompet_kelix_hide") === "true"
+    };
+    let modal = { editId: null, type: "expense", amountRaw: "", selectedCategory: "" };
+    let chartInstance = null;
 
-      function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      }
+    function loadData() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && Array.isArray(raw.transactions)) return raw;
+      } catch {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+    function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    function fmtRp(n) { return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID"); }
+    function fmtMonthLabel(mk) {
+      const [y, m] = (mk || currentMonthKey).split("-").map(Number);
+      return (!y || !m) ? mk : `${MONTH_NAMES[m - 1]} ${y}`;
+    }
+    function fmtFullDate(dStr) {
+      const [y, m, d] = (dStr || todayStr).split("-").map(Number);
+      return (!y || !m || !d) ? dStr : `${d} ${MONTH_NAMES[m - 1]} ${y}`;
+    }
+    function daysUntilDue(dayOfMonth) {
+      const t = now.getDate();
+      return dayOfMonth >= t ? dayOfMonth - t : (31 - t + dayOfMonth);
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
 
-      // Formatting Helpers
-      function fmtRp(num) {
-        if (hideNominal) return "Rp •••••••";
-        const n = Math.round(Number(num) || 0);
-        return "Rp " + n.toLocaleString("id-ID");
-      }
+    // ---- LAYOUT MODE ----
+    function applyLayoutMode() {
+      const isDesk = state.layoutMode === "desktop";
+      document.body.classList.toggle("mode-desktop", isDesk);
+      document.body.classList.toggle("mode-mobile", !isDesk);
+      document.getElementById("modeLabelText").textContent = isDesk ? "Mode HP" : "Desktop";
+      document.getElementById("modeIconPhone").classList.toggle("hidden", !isDesk);
+      document.getElementById("modeIconDesktop").classList.toggle("hidden", isDesk);
+      if (chartInstance) chartInstance.resize();
+    }
+    document.getElementById("toggleLayoutModeBtn").onclick = () => {
+      state.layoutMode = state.layoutMode === "desktop" ? "mobile" : "desktop";
+      localStorage.setItem("dompet_kelix_layout", state.layoutMode);
+      applyLayoutMode();
+    };
 
-      function fmtRpRaw(num) {
-        return "Rp " + Math.round(Number(num) || 0).toLocaleString("id-ID");
-      }
+    // ---- NAVIGASI ----
+    function switchView(view) {
+      state.activeView = view;
+      document.getElementById("viewUtama").classList.toggle("hidden", view !== "utama");
+      document.getElementById("viewRiwayat").classList.toggle("hidden", view !== "riwayat");
+      document.getElementById("viewMonthDetail").classList.toggle("hidden", view !== "detail");
+      document.getElementById("viewKalender").classList.toggle("hidden", view !== "kalender");
+      document.getElementById("viewJadwal").classList.toggle("hidden", view !== "jadwal");
 
-      function fmtMonthName(ym) {
-        const [y, m] = ym.split("-").map(Number);
-        return `${MONTH_NAMES[(m || 1) - 1]} ${y}`;
-      }
-
-      function fmtDateLong(iso) {
-        const [y, m, d] = iso.split("-").map(Number);
-        const dt = new Date(y, m - 1, d);
-        return `${DAY_SHORT[dt.getDay()]}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
-      }
-
-      function toIso(y, m0, d) {
-        return `${y}-${String(m0 + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      }
-
-      function getThumb(title) {
-        const words = (title || "EV").trim().split(/\s+/);
-        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-        return words[0].slice(0, 2).toUpperCase();
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.remove("hidden");
-        clearTimeout(window.__dkToast);
-        window.__dkToast = setTimeout(() => el.classList.add("hidden"), 2300);
-      }
-
-      function openConfirm(msg, onOk) {
-        document.getElementById("confirmMsg").textContent = msg;
-        confirmCallback = onOk;
-        document.getElementById("confirmModal").classList.remove("hidden");
-      }
-
-      document.getElementById("confirmCancelBtn").onclick = () => {
-        confirmCallback = null;
-        document.getElementById("confirmModal").classList.add("hidden");
-      };
-      document.getElementById("confirmOkBtn").onclick = () => {
-        const fn = confirmCallback;
-        confirmCallback = null;
-        document.getElementById("confirmModal").classList.add("hidden");
-        if (fn) fn();
-      };
-
-      // Schedule active checker for a specific YYYY-MM
-      function isScheduleActiveInMonth(sched, ym) {
-        if (sched.paused) return false;
-        if (!sched.startMonth) return true;
-        if (ym < sched.startMonth) return false;
-        if (sched.duration === "forever" || !sched.duration) return true;
-        const dur = Number(sched.duration) || 1;
-        const [sy, sm] = sched.startMonth.split("-").map(Number);
-        const [ty, tm] = ym.split("-").map(Number);
-        const diff = (ty - sy) * 12 + (tm - sm);
-        return diff >= 0 && diff < dur;
-      }
-
-      function getDaysUntilDue(dayOfMonth) {
-        const [ty, tm, td] = TODAY_STR.split("-").map(Number);
-        const todayDate = new Date(ty, tm - 1, td);
-        let due = new Date(ty, tm - 1, Math.min(dayOfMonth, new Date(ty, tm, 0).getDate()));
-        if (due < todayDate) {
-          due = new Date(ty, tm, Math.min(dayOfMonth, new Date(ty, tm + 1, 0).getDate()));
-        }
-        return Math.round((due - todayDate) / 86400000);
-      }
-
-      // ---- HP / DESKTOP MODE TOGGLE ----
-      function applyViewMode() {
-        const root = document.getElementById("appRoot");
-        root.classList.toggle("mode-hp", viewMode === "hp");
-        root.classList.toggle("mode-desktop", viewMode === "desktop");
-        document.getElementById("modeIconPhone").classList.toggle("hidden", viewMode !== "hp");
-        document.getElementById("modeIconDesktop").classList.toggle("hidden", viewMode !== "desktop");
-        document.getElementById("modeLabel").textContent = viewMode === "hp" ? "HP" : "Desktop";
-        if (categoryChartInstance) setTimeout(() => categoryChartInstance.resize(), 80);
-      }
-
-      document.getElementById("modeToggleBtn").onclick = () => {
-        viewMode = viewMode === "hp" ? "desktop" : "hp";
-        applyViewMode();
-        showToast(viewMode === "hp" ? "Mode HP aktif" : "Mode Desktop aktif");
-      };
-
-      // ---- NAVIGATION ----
-      function switchTab(tab) {
-        activeTab = tab;
-        ["utama", "riwayat", "kalender", "jadwal"].forEach(t => {
-          document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
-        });
-        document.querySelectorAll(".nav-btn-bottom").forEach(btn => {
-          const isAct = btn.dataset.nav === tab;
-          btn.className = `nav-btn-bottom flex flex-col items-center justify-center gap-0.5 w-16 py-1 text-[10px] font-bold transition ${isAct ? "text-[#0F2544]" : "text-slate-400 hover:text-slate-600"}`;
-        });
-        document.querySelectorAll(".nav-btn-side").forEach(btn => {
-          const isAct = btn.dataset.nav === tab;
-          btn.className = `nav-btn-side w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition ${isAct ? "bg-white/15 text-white shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"}`;
-        });
-        renderAll();
-      }
-
-      document.querySelectorAll("[data-nav]").forEach(btn => {
-        btn.onclick = () => switchTab(btn.dataset.nav);
+      const activeNav = view === "detail" ? "riwayat" : view;
+      document.querySelectorAll(".desktop-nav-btn").forEach(btn => {
+        btn.className = btn.dataset.nav === activeNav
+          ? "desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm bg-white/15 text-white transition"
+          : "desktop-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:bg-white/10 hover:text-white transition";
+      });
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+        btn.className = btn.dataset.nav === activeNav
+          ? "mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[#0F2544] text-[10px] font-bold"
+          : "mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 text-[10px] font-semibold";
       });
 
-      // ---- HERO BENTO & CHART ----
-      function getTransactionsForHeroScope() {
-        if (heroScope === "date") return state.transactions.filter(t => t.date === TODAY_STR);
-        if (heroScope === "month") return state.transactions.filter(t => t.date.slice(0, 7) === TODAY_STR.slice(0, 7));
-        if (heroScope === "year") return state.transactions.filter(t => t.date.slice(0, 4) === TODAY_STR.slice(0, 4));
-        return state.transactions;
+      if (view === "detail") renderMonthDetail();
+      if (view === "kalender" || view === "utama") renderCalendars();
+      if (view === "jadwal") renderSchedules();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("[data-nav]").forEach(btn => btn.onclick = () => switchView(btn.dataset.nav));
+    document.getElementById("backToMonthsBtn").onclick = () => switchView("riwayat");
+
+    // ---- BENTO & CHART ----
+    function populateYearSelect() {
+      const sel = document.getElementById("scopeYearInput");
+      const years = new Set([currentYearStr]);
+      data.transactions.forEach(t => { if (t.date) years.add(t.date.slice(0, 4)); });
+      sel.innerHTML = Array.from(years).sort((a, b) => b.localeCompare(a)).map(y => `<option value="${y}" class="bg-[#0F2544] text-white">${y}</option>`).join("");
+      sel.value = years.has(state.scopeYear) ? state.scopeYear : currentYearStr;
+    }
+    function getScopedTransactions() {
+      if (state.bentoScope === "date") return data.transactions.filter(t => t.date === state.scopeDate);
+      if (state.bentoScope === "month") return data.transactions.filter(t => (t.date || "").slice(0, 7) === state.scopeMonth);
+      if (state.bentoScope === "year") return data.transactions.filter(t => (t.date || "").slice(0, 4) === state.scopeYear);
+      return data.transactions;
+    }
+    function getScopeTitle() {
+      if (state.bentoScope === "date") return `SALDO HARIAN (${fmtFullDate(state.scopeDate)})`;
+      if (state.bentoScope === "month") return `SALDO ${fmtMonthLabel(state.scopeMonth).toUpperCase()}`;
+      if (state.bentoScope === "year") return `SALDO TAHUN ${state.scopeYear}`;
+      return "SALDO KESELURUHAN";
+    }
+    function renderBentoAndChart() {
+      populateYearSelect();
+      document.querySelectorAll(".scope-pill").forEach(btn => {
+        btn.className = btn.dataset.scope === state.bentoScope
+          ? "scope-pill px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#10B981] text-white transition"
+          : "scope-pill px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-200 hover:bg-white/10 transition";
+      });
+      document.getElementById("scopePickerBar").classList.toggle("hidden", state.bentoScope === "all");
+      document.getElementById("scopeDateInput").classList.toggle("hidden", state.bentoScope !== "date");
+      document.getElementById("scopeMonthInput").classList.toggle("hidden", state.bentoScope !== "month");
+      document.getElementById("scopeYearInput").classList.toggle("hidden", state.bentoScope !== "year");
+      document.getElementById("scopeDateInput").value = state.scopeDate;
+      document.getElementById("scopeMonthInput").value = state.scopeMonth;
+
+      const list = getScopedTransactions();
+      const incList = list.filter(t => t.type === "income");
+      const expList = list.filter(t => t.type === "expense");
+      const inc = incList.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = expList.reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      document.getElementById("bentoScopeLabel").textContent = getScopeTitle();
+      document.getElementById("bentoCountLabel").textContent = `${list.length} transaksi tercatat`;
+      document.getElementById("bentoBalance").textContent = state.hideBalance ? "Rp •••••••" : fmtRp(inc - exp);
+      document.getElementById("bentoIncome").textContent = state.hideBalance ? "Rp •••••••" : fmtRp(inc);
+      document.getElementById("bentoExpense").textContent = state.hideBalance ? "Rp •••••••" : fmtRp(exp);
+      document.getElementById("bentoIncomeMeta").textContent = `${incList.length} catatan`;
+      document.getElementById("bentoExpenseMeta").textContent = `${expList.length} catatan`;
+
+      document.getElementById("chartScopeCaption").textContent = getScopeTitle();
+      const chartList = state.chartMode === "both" ? list : list.filter(t => t.type === state.chartMode);
+      const totals = {};
+      chartList.forEach(t => {
+        const label = state.chartMode === "both" ? `${t.category} (${t.type === "income" ? "Masuk" : "Keluar"})` : (t.category || "Lainnya");
+        totals[label] = (totals[label] || 0) + Number(t.amount || 0);
+      });
+      const labels = Object.keys(totals);
+      const values = Object.values(totals);
+      const canvas = document.getElementById("categoryChart");
+      const emptyEl = document.getElementById("chartEmptyState");
+
+      if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+      if (!labels.length) {
+        canvas.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        return;
       }
+      canvas.classList.remove("hidden");
+      emptyEl.classList.add("hidden");
 
-      function renderHeroAndChart() {
-        const list = getTransactionsForHeroScope();
-        const inc = list.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
-        const exp = list.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0);
-        const scopeMap = { date: "23 Des 2026", month: "Desember 2026", year: "Tahun 2026", all: "Semua Waktu" };
+      const colors = state.chartMode === "income"
+        ? ["#10B981", "#0D9488", "#047857", "#34D399", "#0F2544", "#3B82F6"]
+        : state.chartMode === "expense"
+          ? ["#E11D48", "#0F2544", "#F59E0B", "#6366F1", "#14B8A6", "#64748B"]
+          : ["#0F2544", "#10B981", "#E11D48", "#F59E0B", "#0D9488", "#6366F1", "#64748B"];
 
-        document.querySelectorAll(".hero-scope-btn").forEach(btn => {
-          const act = btn.dataset.heroScope === heroScope;
-          btn.className = `hero-scope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${act ? "bg-white text-[#0F2544] shadow-sm" : "text-slate-200 hover:text-white"}`;
-        });
-
-        document.getElementById("heroScopeLabel").textContent = scopeMap[heroScope];
-        document.getElementById("heroBalanceVal").textContent = fmtRp(inc - exp);
-        document.getElementById("heroIncomeVal").textContent = fmtRp(inc);
-        document.getElementById("heroExpenseVal").textContent = fmtRp(exp);
-        document.getElementById("eyeOpenIcon").classList.toggle("hidden", hideNominal);
-        document.getElementById("eyeClosedIcon").classList.toggle("hidden", !hideNominal);
-
-        // Chart switcher
-        document.querySelectorAll(".chart-mode-btn").forEach(btn => {
-          const act = btn.dataset.chartMode === chartMode;
-          btn.className = `chart-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${act ? "bg-[#0F2544] text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}`;
-        });
-        document.getElementById("chartSubtitle").textContent = `Ringkasan periode ${scopeMap[heroScope]}`;
-
-        const filteredForChart = list.filter(t => chartMode === "both" ? true : t.type === chartMode);
-        const totalsByCat = {};
-        filteredForChart.forEach(t => {
-          const key = chartMode === "both" ? `${t.category} (${t.type === "income" ? "Masuk" : "Keluar"})` : t.category;
-          totalsByCat[key] = (totalsByCat[key] || 0) + Number(t.amount);
-        });
-
-        const entries = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
-        const grandTotal = entries.reduce((s, e) => s + e[1], 0);
-        const emptyEl = document.getElementById("chartEmptyState");
-        const legendEl = document.getElementById("chartLegendList");
-        const canvas = document.getElementById("categoryChart");
-
-        if (categoryChartInstance) {
-          categoryChartInstance.destroy();
-          categoryChartInstance = null;
-        }
-
-        if (!entries.length) {
-          emptyEl.classList.remove("hidden");
-          legendEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">Tidak ada transaksi untuk ditampilkan.</div>`;
-          return;
-        }
-
-        emptyEl.classList.add("hidden");
-        const labels = entries.map(e => e[0]);
-        const values = entries.map(e => e[1]);
-        const colors = entries.map((_, i) => CHART_PALETTE[i % CHART_PALETTE.length]);
-
-        categoryChartInstance = new Chart(canvas, {
-          type: "doughnut",
-          data: {
-            labels,
-            datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: "#FFFFFF", hoverOffset: 4 }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: "66%",
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => ` ${ctx.label}: ${fmtRpRaw(ctx.raw)}`
-                }
-              }
-            }
+      chartInstance = new Chart(canvas, {
+        type: "doughnut",
+        data: { labels, datasets: [{ data: values, backgroundColor: labels.map((_, i) => colors[i % colors.length]), borderWidth: 2, borderColor: "#FFFFFF" }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "62%",
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11, weight: "600" } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtRp(ctx.raw)}` } }
           }
-        });
-
-        legendEl.innerHTML = entries.map(([lbl, val], i) => {
-          const pct = grandTotal ? Math.round((val / grandTotal) * 100) : 0;
-          return `
-            <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[i]}"></span>
-                <span class="font-semibold text-slate-700 truncate">${lbl}</span>
-              </div>
-              <div class="text-right shrink-0 tabular-nums">
-                <span class="font-extrabold text-[#0F2544]">${fmtRp(val)}</span>
-                <span class="text-[10px] text-slate-400 ml-1">${pct}%</span>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      document.querySelectorAll(".hero-scope-btn").forEach(btn => {
-        btn.onclick = () => { heroScope = btn.dataset.heroScope; renderHeroAndChart(); };
+        }
       });
-      document.querySelectorAll(".chart-mode-btn").forEach(btn => {
-        btn.onclick = () => { chartMode = btn.dataset.chartMode; renderHeroAndChart(); };
+    }
+
+    document.querySelectorAll(".scope-pill").forEach(btn => btn.onclick = () => { state.bentoScope = btn.dataset.scope; renderBentoAndChart(); });
+    document.getElementById("scopeDateInput").onchange = (e) => { state.scopeDate = e.target.value || todayStr; renderBentoAndChart(); };
+    document.getElementById("scopeMonthInput").onchange = (e) => { state.scopeMonth = e.target.value || currentMonthKey; renderBentoAndChart(); };
+    document.getElementById("scopeYearInput").onchange = (e) => { state.scopeYear = e.target.value || currentYearStr; renderBentoAndChart(); };
+    document.getElementById("scopeResetNowBtn").onclick = () => {
+      state.scopeDate = todayStr; state.scopeMonth = currentMonthKey; state.scopeYear = currentYearStr;
+      renderBentoAndChart();
+    };
+    document.querySelectorAll(".chart-mode-btn").forEach(btn => btn.onclick = () => {
+      state.chartMode = btn.dataset.chartMode;
+      document.querySelectorAll(".chart-mode-btn").forEach(b => {
+        const active = b.dataset.chartMode === state.chartMode;
+        const c = state.chartMode === "income" ? "bg-[#10B981] text-white" : state.chartMode === "expense" ? "bg-[#E11D48] text-white" : "bg-[#0F2544] text-white";
+        b.className = `chart-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition ${active ? c : "text-slate-600"}`;
       });
-      document.getElementById("togglePrivacyBtn").onclick = () => {
-        hideNominal = !hideNominal;
-        renderHeroAndChart();
-        renderRiwayat();
-      };
+      renderBentoAndChart();
+    });
+    document.getElementById("togglePrivacyBtn").onclick = () => {
+      state.hideBalance = !state.hideBalance;
+      localStorage.setItem("dompet_kelix_hide", String(state.hideBalance));
+      renderAll();
+    };
 
-      // ---- SHARE WHATSAPP ----
-      document.getElementById("shareWaBtn").onclick = () => {
-        const list = getTransactionsForHeroScope();
-        const inc = list.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
-        const exp = list.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount), 0);
-        const scopeMap = { date: "23 Des 2026", month: "Desember 2026", year: "Tahun 2026", all: "Semua Waktu" };
-        const text = [
-          `*DOMPET KELIX — Ringkasan ${scopeMap[heroScope]}*`,
-          `• Pemasukan: ${fmtRpRaw(inc)}`,
-          `• Pengeluaran: ${fmtRpRaw(exp)}`,
-          `• Saldo Bersih: ${fmtRpRaw(inc - exp)}`,
-          `• Total Transaksi: ${list.length}`
-        ].join("\n");
-        document.getElementById("waTextArea").value = text;
-        document.getElementById("openWaLinkBtn").href = "https://wa.me/?text=" + encodeURIComponent(text);
-        document.getElementById("waModal").classList.remove("hidden");
-      };
-      document.getElementById("closeWaModalBtn").onclick = () => document.getElementById("waModal").classList.add("hidden");
-      document.getElementById("copyWaBtn").onclick = () => {
-        const ta = document.getElementById("waTextArea");
-        ta.select();
-        document.execCommand("copy");
-        showToast("Ringkasan disalin");
-      };
+    // ---- DESKTOP INLINE FORM ----
+    function syncInlineFormCategories() {
+      const type = document.getElementById("inlineType").value;
+      const cats = data.categories[type] || [];
+      document.getElementById("inlineCategory").innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      const btn = document.getElementById("inlineSubmitBtn");
+      btn.textContent = type === "income" ? "Simpan Pemasukan" : "Simpan Pengeluaran";
+      btn.className = `touch-btn w-full py-3 rounded-xl text-white font-extrabold text-sm shadow-sm transition ${type === "income" ? "bg-[#10B981] hover:bg-emerald-600" : "bg-[#E11D48] hover:bg-rose-700"}`;
+    }
+    document.querySelectorAll(".inline-type-btn").forEach(btn => btn.onclick = () => {
+      const t = btn.dataset.inlineType;
+      document.getElementById("inlineType").value = t;
+      document.querySelectorAll(".inline-type-btn").forEach(b => {
+        const act = b.dataset.inlineType === t;
+        b.className = `inline-type-btn py-2 rounded-lg text-xs font-extrabold transition ${act ? (t === "income" ? "bg-[#10B981] text-white" : "bg-[#E11D48] text-white") : "text-slate-600"}`;
+      });
+      syncInlineFormCategories();
+    });
+    document.getElementById("inlineTrxForm").onsubmit = (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById("inlineAmount").value || 0);
+      if (amount <= 0) return showToast("Nominal harus lebih dari 0");
+      data.transactions.push({
+        id: "dk-" + Date.now(), type: document.getElementById("inlineType").value, amount,
+        category: document.getElementById("inlineCategory").value || "Lainnya",
+        date: document.getElementById("inlineDate").value || todayStr,
+        note: document.getElementById("inlineNote").value.trim()
+      });
+      saveData(); document.getElementById("inlineAmount").value = ""; document.getElementById("inlineNote").value = "";
+      showToast("Transaksi disimpan"); renderAll();
+    };
 
-      // ---- DESKTOP INLINE QUICK ADD ----
-      function syncQuickFormType(type) {
-        document.getElementById("quickType").value = type;
-        document.querySelectorAll(".quick-type-btn").forEach(btn => {
-          const act = btn.dataset.quickType === type;
-          btn.className = `quick-type-btn px-3 py-1 rounded-lg text-[11px] font-bold transition ${act ? (type === "income" ? "bg-emerald-500 text-white" : "bg-rose-600 text-white") : "text-slate-500"}`;
-        });
-        const sel = document.getElementById("quickCategory");
-        sel.innerHTML = (state.categories[type] || []).map(c => `<option value="${c}">${c}</option>`).join("");
-        const sub = document.getElementById("quickSubmitBtn");
-        sub.textContent = type === "income" ? "Simpan Pemasukan" : "Simpan Pengeluaran";
-        sub.className = `w-full py-2.5 rounded-xl text-white text-sm font-extrabold shadow-sm transition ${type === "income" ? "bg-emerald-500 hover:bg-emerald-600" : "bg-rose-600 hover:bg-rose-700"}`;
+    // ---- RIWAYAT BULANAN ----
+    function renderMonthSummaryList() {
+      const wrap = document.getElementById("monthSummaryList");
+      if (!data.transactions.length) {
+        wrap.innerHTML = `<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs text-slate-500">Belum ada transaksi.</div>`;
+        return;
       }
-      document.getElementById("quickDate").value = TODAY_STR;
-      document.querySelectorAll(".quick-type-btn").forEach(btn => btn.onclick = () => syncQuickFormType(btn.dataset.quickType));
-      document.getElementById("desktopQuickForm").onsubmit = (e) => {
-        e.preventDefault();
-        const type = document.getElementById("quickType").value;
-        const amount = Number(document.getElementById("quickAmount").value);
-        if (!amount || amount <= 0) return;
-        state.transactions.push({
-          id: "tx-" + Date.now(),
-          type,
-          amount,
-          date: document.getElementById("quickDate").value || TODAY_STR,
-          category: document.getElementById("quickCategory").value,
-          note: document.getElementById("quickNote").value.trim()
-        });
-        saveState();
-        document.getElementById("quickAmount").value = "";
-        document.getElementById("quickNote").value = "";
-        showToast("Transaksi tersimpan");
-        renderAll();
-      };
-
-      // ---- CALENDAR BUILDER (SYNCED JADWAL + 30% TOP MULTI-DAY EVENTS) ----
-      function buildCalendarHtml() {
-        const ym = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
-        const firstDay = new Date(calYear, calMonth, 1).getDay();
-        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-        const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
-
-        const cells = [];
-        for (let i = firstDay - 1; i >= 0; i--) {
-          cells.push({ iso: toIso(calMonth === 0 ? calYear - 1 : calYear, calMonth === 0 ? 11 : calMonth - 1, prevMonthDays - i), day: prevMonthDays - i, other: true });
-        }
-        for (let d = 1; d <= daysInMonth; d++) {
-          cells.push({ iso: toIso(calYear, calMonth, d), day: d, other: false });
-        }
-        while (cells.length % 7 !== 0) {
-          const nextD = cells.length - (firstDay + daysInMonth) + 1;
-          cells.push({ iso: toIso(calMonth === 11 ? calYear + 1 : calYear, calMonth === 11 ? 0 : calMonth + 1, nextD), day: nextD, other: true });
-        }
-
-        const gridCellsHtml = cells.map(cell => {
-          const cellYm = cell.iso.slice(0, 7);
-          const dayNum = Number(cell.iso.slice(8, 10));
-
-          // Events covering this date (sorted by startDate for consistent banner ordering)
-          const coveringEvents = state.events
-            .filter(ev => cell.iso >= ev.startDate && cell.iso <= ev.endDate)
-            .sort((a, b) => a.startDate.localeCompare(b.startDate));
-          const topEvent = coveringEvents[0] || null;
-
-          let eventBannerHtml = `<div class="event-banner-zone"></div>`;
-          if (topEvent) {
-            const isStart = cell.iso === topEvent.startDate;
-            const isEnd = cell.iso === topEvent.endDate;
-            const spanClass = isStart && isEnd ? "ev-single" : isStart ? "ev-start" : isEnd ? "ev-end" : "ev-middle";
-            const showLabel = isStart || new Date(cell.iso).getDay() === 0;
-            eventBannerHtml = `
-              <div class="event-banner-zone">
-                <div class="event-bar ${spanClass}" style="background:${topEvent.color};" title="${topEvent.title}">
-                  ${showLabel ? `<span class="event-thumb">${getThumb(topEvent.title)}</span><span class="truncate">${topEvent.title}</span>` : ""}
-                </div>
-              </div>
-            `;
-          }
-
-          // Transactions on this date
-          const dayTrx = state.transactions.filter(t => t.date === cell.iso);
-          const hasInc = dayTrx.some(t => t.type === "income");
-          const hasExp = dayTrx.some(t => t.type === "expense");
-
-          // Active Jadwal Rutin synced to this day-of-month & month
-          const dueSchedules = state.schedules.filter(sc => isScheduleActiveInMonth(sc, cellYm) && Number(sc.day) === dayNum);
-
-          const isToday = cell.iso === TODAY_STR;
-          return `
-            <div class="cal-cell ${cell.other ? "is-other-month" : ""} ${isToday ? "is-today" : ""}" data-cal-date="${cell.iso}">
-              ${eventBannerHtml}
-              <div class="px-1 pb-1.5 pt-0.5 flex flex-col justify-between flex-1">
-                <div class="flex items-center justify-between">
-                  <span class="cal-day-num w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center ${isToday ? "" : "text-[#0F2544]"}">${cell.day}</span>
-                  <div class="flex items-center gap-0.5">
-                    ${hasInc ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Ada pemasukan"></span>` : ""}
-                    ${hasExp ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500" title="Ada pengeluaran"></span>` : ""}
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-0.5 mt-1">
-                  ${dueSchedules.map(sc => `
-                    <span class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded text-[8px] font-extrabold text-white leading-none truncate max-w-full" style="background:${sc.color};" title="Jadwal: ${sc.name}">
-                      • ${sc.name.slice(0, 6)}
-                    </span>
-                  `).join("")}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
+      const groups = {};
+      data.transactions.forEach(t => { const mk = (t.date || todayStr).slice(0, 7); (groups[mk] ||= []).push(t); });
+      wrap.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(mk => {
+        const items = groups[mk];
+        const inc = items.filter(i => i.type === "income").reduce((s, i) => s + Number(i.amount || 0), 0);
+        const exp = items.filter(i => i.type === "expense").reduce((s, i) => s + Number(i.amount || 0), 0);
+        const net = inc - exp;
         return `
-          <div class="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <h2 class="text-sm sm:text-base font-extrabold text-[#0F2544]">Kalender Keuangan & Event</h2>
-                <p class="text-[11px] text-slate-500">Event multi-hari tersambung & jadwal rutin tersinkron otomatis.</p>
-              </div>
-              <button type="button" class="cal-add-event-btn px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-sm transition">+ Tambah Event</button>
-            </div>
-
+          <button type="button" onclick="window.openMonthDetail('${mk}')"
+                  class="w-full text-left bg-white border border-slate-200/80 hover:border-[#0F2544] rounded-2xl p-4 shadow-sm hover:shadow-md transition space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button type="button" class="cal-prev-btn w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F2544] font-extrabold text-sm">‹</button>
-                <span class="text-sm font-extrabold text-[#0F2544] min-w-[125px] text-center">${MONTH_NAMES[calMonth]} ${calYear}</span>
-                <button type="button" class="cal-next-btn w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F2544] font-extrabold text-sm">›</button>
+              <div class="flex items-center gap-2">
+                <span class="text-base font-extrabold text-[#0F2544]">${fmtMonthLabel(mk)}</span>
+                <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">${items.length} catatan</span>
               </div>
-              <button type="button" class="cal-today-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-[#0F2544]">Hari Ini</button>
+              <span class="text-xs font-extrabold text-[#10B981]">Detail →</span>
             </div>
-
-            <!-- Day headers -->
-            <div class="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400 uppercase tracking-wider pt-1">
-              ${DAY_SHORT.map(d => `<div>${d}</div>`).join("")}
+            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 border border-slate-100 rounded-xl p-2.5">
+              <div><div class="text-[10px] font-bold text-slate-400 uppercase">Masuk</div><div class="text-xs font-extrabold text-[#10B981] tabular-nums">${state.hideBalance ? "••••" : fmtRp(inc)}</div></div>
+              <div class="border-x border-slate-200/80"><div class="text-[10px] font-bold text-slate-400 uppercase">Keluar</div><div class="text-xs font-extrabold text-[#E11D48] tabular-nums">${state.hideBalance ? "••••" : fmtRp(exp)}</div></div>
+              <div><div class="text-[10px] font-bold text-slate-400 uppercase">Saldo</div><div class="text-xs font-extrabold ${net >= 0 ? "text-[#0F2544]" : "text-[#E11D48]"} tabular-nums">${state.hideBalance ? "••••" : fmtRp(net)}</div></div>
             </div>
-
-            <div class="cal-grid">
-              ${gridCellsHtml}
-            </div>
-
-            <!-- Legend -->
-            <div class="flex items-center gap-3 flex-wrap text-[10px] font-semibold text-slate-500 pt-1">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Pemasukan</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Pengeluaran</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-2 rounded-sm bg-[#7C3AED]"></span>Block 30% Event</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-2 rounded-sm bg-[#D97706]"></span>Pill Jadwal Rutin</span>
-            </div>
-          </div>
-        `;
-      }
-
-      function renderCalendars() {
-        const html = buildCalendarHtml();
-        const emb = document.getElementById("embeddedCalendarMount");
-        const full = document.getElementById("fullCalendarMount");
-        emb.innerHTML = html;
-        full.innerHTML = html;
-
-        [emb, full].forEach(root => {
-          root.querySelector(".cal-prev-btn").onclick = () => {
-            calMonth--;
-            if (calMonth < 0) { calMonth = 11; calYear--; }
-            renderCalendars();
-          };
-          root.querySelector(".cal-next-btn").onclick = () => {
-            calMonth++;
-            if (calMonth > 11) { calMonth = 0; calYear++; }
-            renderCalendars();
-          };
-          root.querySelector(".cal-today-btn").onclick = () => {
-            calYear = 2026;
-            calMonth = 11;
-            renderCalendars();
-          };
-          root.querySelector(".cal-add-event-btn").onclick = () => openEventModal(null, selectedDate);
-          root.querySelectorAll("[data-cal-date]").forEach(cell => {
-            cell.onclick = () => openDateDetailModal(cell.dataset.calDate);
-          });
-        });
-      }
-
-      // ---- DATE DETAIL MODAL ----
-      function openDateDetailModal(iso) {
-        selectedDate = iso;
-        const ym = iso.slice(0, 7);
-        const dayNum = Number(iso.slice(8, 10));
-        document.getElementById("dateDetailTitle").textContent = fmtDateLong(iso);
-
-        const dayTrx = state.transactions.filter(t => t.date === iso);
-        const dayEvents = state.events.filter(ev => iso >= ev.startDate && iso <= ev.endDate);
-        const dayScheds = state.schedules.filter(sc => isScheduleActiveInMonth(sc, ym) && Number(sc.day) === dayNum);
-
-        let bodyHtml = "";
-
-        // Events
-        if (dayEvents.length) {
-          bodyHtml += `
-            <div class="space-y-2">
-              <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Event Kalender</div>
-              ${dayEvents.map(ev => `
-                <div class="rounded-2xl p-3 border border-slate-200 bg-slate-50 flex items-start justify-between gap-2">
-                  <div class="flex items-start gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-xl text-white text-[11px] font-black flex items-center justify-center shrink-0" style="background:${ev.color}">${getThumb(ev.title)}</span>
-                    <div class="min-w-0">
-                      <div class="text-xs font-extrabold text-[#0F2544] truncate">${ev.title}</div>
-                      <div class="text-[10px] text-slate-500 font-medium">${ev.startDate} s/d ${ev.endDate}</div>
-                      ${ev.note ? `<div class="text-[11px] text-slate-600 mt-1">${ev.note}</div>` : ""}
-                    </div>
-                  </div>
-                  <div class="flex gap-1.5 shrink-0">
-                    <button type="button" onclick="window.__dkEditEvent('${ev.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-bold text-[#0F2544]">Edit</button>
-                    <button type="button" onclick="window.__dkDelEvent('${ev.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-[10px] font-bold text-rose-600">Hapus</button>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          `;
-        }
-
-        // Active Jadwal Rutin
-        if (dayScheds.length) {
-          bodyHtml += `
-            <div class="space-y-2">
-              <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Jadwal Rutin Jatuh Tempo</div>
-              ${dayScheds.map(sc => `
-                <div class="rounded-2xl p-3 border border-slate-200 bg-white flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-3 h-8 rounded-full shrink-0" style="background:${sc.color}"></span>
-                    <div class="min-w-0">
-                      <div class="text-xs font-extrabold text-[#0F2544] truncate">${sc.name}</div>
-                      <div class="text-[10px] text-slate-500">${sc.category} • <span class="font-bold tabular-nums">${fmtRpRaw(sc.amount)}</span></div>
-                    </div>
-                  </div>
-                  <button type="button" onclick="window.__dkPostSchedule('${sc.id}', '${iso}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">Catat</button>
-                </div>
-              `).join("")}
-            </div>
-          `;
-        }
-
-        // Transactions
-        bodyHtml += `
-          <div class="space-y-2">
-            <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Transaksi (${dayTrx.length})</div>
-            ${dayTrx.length ? dayTrx.map(t => `
-              <div class="rounded-2xl p-3 border border-slate-200 bg-white flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-extrabold text-[#0F2544] truncate">${t.note || t.category}</div>
-                  <div class="text-[10px] text-slate-500">${t.category}</div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-xs font-black tabular-nums ${t.type === "income" ? "text-emerald-600" : "text-rose-600"}">
-                    ${t.type === "income" ? "+" : "-"}${fmtRpRaw(t.amount)}
-                  </div>
-                  <div class="flex items-center justify-end gap-2 mt-1">
-                    <button type="button" onclick="window.__dkEditTrxFromDate('${t.id}')" class="text-[10px] font-bold text-[#0F2544] hover:underline">Edit</button>
-                    <button type="button" onclick="window.__dkDelTrx('${t.id}', true)" class="text-[10px] font-bold text-rose-600 hover:underline">Hapus</button>
-                  </div>
-                </div>
-              </div>
-            `).join("") : `<div class="text-xs text-slate-400 bg-slate-50 rounded-2xl p-4 text-center">Belum ada transaksi pada tanggal ini.</div>`}
-          </div>
-        `;
-
-        document.getElementById("dateDetailBody").innerHTML = bodyHtml;
-        document.getElementById("dateDetailModal").classList.remove("hidden");
-      }
-
-      document.getElementById("closeDateDetailBtn").onclick = () => document.getElementById("dateDetailModal").classList.add("hidden");
-      document.getElementById("ddAddIncomeBtn").onclick = () => {
-        document.getElementById("dateDetailModal").classList.add("hidden");
-        openNumpadModal("income", selectedDate);
-      };
-      document.getElementById("ddAddExpenseBtn").onclick = () => {
-        document.getElementById("dateDetailModal").classList.add("hidden");
-        openNumpadModal("expense", selectedDate);
-      };
-      document.getElementById("ddAddEventBtn").onclick = () => {
-        document.getElementById("dateDetailModal").classList.add("hidden");
-        openEventModal(null, selectedDate);
-      };
-
-      // ---- EVENT MODAL ----
-      function renderColorSwatches(containerId, inputId) {
-        const current = document.getElementById(inputId).value;
-        document.getElementById(containerId).innerHTML = MARKING_COLORS.map(c => `
-          <button type="button" data-swatch="${c.hex}" title="${c.label}"
-                  class="w-8 h-8 rounded-full transition flex items-center justify-center ${current === c.hex ? "ring-2 ring-offset-2 ring-[#0F2544] scale-110" : "opacity-80 hover:opacity-100"}"
-                  style="background:${c.hex}">
-            ${current === c.hex ? `<span class="text-white text-xs font-black">✓</span>` : ""}
-          </button>
-        `).join("");
-        document.querySelectorAll(`#${containerId} [data-swatch]`).forEach(btn => {
-          btn.onclick = () => {
-            document.getElementById(inputId).value = btn.dataset.swatch;
-            renderColorSwatches(containerId, inputId);
-          };
-        });
-      }
-
-      function openEventModal(id = null, prefillDate = TODAY_STR) {
-        const ev = id ? state.events.find(e => e.id === id) : null;
-        document.getElementById("eventModalTitle").textContent = ev ? "Edit Event Kalender" : "Tambah Event Kalender";
-        document.getElementById("evId").value = ev ? ev.id : "";
-        document.getElementById("evTitle").value = ev ? ev.title : "";
-        document.getElementById("evStartDate").value = ev ? ev.startDate : prefillDate;
-        document.getElementById("evEndDate").value = ev ? ev.endDate : prefillDate;
-        document.getElementById("evColor").value = ev ? ev.color : "#7C3AED";
-        document.getElementById("evNote").value = ev ? (ev.note || "") : "";
-        renderColorSwatches("evColorSwatches", "evColor");
-        document.getElementById("eventModal").classList.remove("hidden");
-      }
-
-      document.getElementById("closeEventModalBtn").onclick = () => document.getElementById("eventModal").classList.add("hidden");
-      document.getElementById("cancelEventBtn").onclick = () => document.getElementById("eventModal").classList.add("hidden");
-      document.getElementById("eventForm").onsubmit = (e) => {
-        e.preventDefault();
-        const id = document.getElementById("evId").value;
-        let startDate = document.getElementById("evStartDate").value;
-        let endDate = document.getElementById("evEndDate").value;
-        if (endDate < startDate) [startDate, endDate] = [endDate, startDate];
-        const payload = {
-          title: document.getElementById("evTitle").value.trim(),
-          startDate,
-          endDate,
-          color: document.getElementById("evColor").value,
-          note: document.getElementById("evNote").value.trim()
-        };
-        if (id) {
-          const idx = state.events.findIndex(x => x.id === id);
-          if (idx !== -1) state.events[idx] = { ...state.events[idx], ...payload };
-          showToast("Event diperbarui");
-        } else {
-          state.events.push({ id: "ev-" + Date.now(), ...payload });
-          showToast("Event ditambahkan");
-        }
-        saveState();
-        document.getElementById("eventModal").classList.add("hidden");
-        renderCalendars();
-      };
-
-      // ---- JADWAL RUTIN & TAGIHAN ----
-      function renderSchedules() {
-        document.querySelectorAll(".sched-filter-btn").forEach(btn => {
-          const act = btn.dataset.schedFilter === schedFilter;
-          btn.className = `sched-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${act ? "bg-[#0F2544] text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}`;
-        });
-
-        let list = state.schedules.filter(sc => schedFilter === "all" ? true : sc.type === schedFilter);
-        // Sort by active first, then soonest days-until-due
-        list.sort((a, b) => {
-          if (a.paused !== b.paused) return a.paused ? 1 : -1;
-          return getDaysUntilDue(a.day) - getDaysUntilDue(b.day);
-        });
-
-        const visible = schedExpanded ? list : list.slice(0, 2);
-        const hiddenCount = Math.max(0, list.length - 2);
-        const toggleWrap = document.getElementById("scheduleToggleWrap");
-        const toggleBtn = document.getElementById("scheduleToggleBtn");
-
-        toggleWrap.classList.toggle("hidden", hiddenCount === 0);
-        toggleBtn.textContent = schedExpanded
-          ? "Tampilkan lebih sedikit"
-          : `Tampilkan lebih banyak (${hiddenCount} lainnya)`;
-
-        const container = document.getElementById("scheduleListContainer");
-        if (!visible.length) {
-          container.innerHTML = `<div class="bg-white border border-slate-200 rounded-3xl p-6 text-center text-xs text-slate-400">Belum ada jadwal rutin.</div>`;
-          return;
-        }
-
-        container.innerHTML = visible.map(sc => {
-          const daysLeft = getDaysUntilDue(sc.day);
-          const durText = sc.duration === "forever" ? "Selamanya" : `${sc.duration} bulan`;
-          return `
-            <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3 ${sc.paused ? "opacity-60" : ""}">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-3 min-w-0">
-                  <span class="w-3.5 h-11 rounded-full shrink-0 mt-0.5" style="background:${sc.color}"></span>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="text-sm font-extrabold text-[#0F2544] truncate">${sc.name}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase ${sc.type === "income" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">
-                        ${sc.type === "income" ? "MASUK" : "KELUAR"}
-                      </span>
-                      <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-600">H-${sc.reminderDays}</span>
-                      ${sc.paused ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700">Jeda</span>` : ""}
-                    </div>
-                    <div class="text-xs text-slate-500 mt-1">
-                      Tgl <strong>${sc.day}</strong> tiap bulan • ${sc.category} • ${durText}
-                    </div>
-                  </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-sm font-black tabular-nums ${sc.type === "income" ? "text-emerald-600" : "text-rose-600"}">${fmtRp(sc.amount)}</div>
-                  <div class="text-[10px] font-bold text-slate-400 mt-0.5">${sc.paused ? "Dijeda" : daysLeft === 0 ? "Hari ini!" : `${daysLeft} hari lagi`}</div>
-                </div>
-              </div>
-              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="window.__dkTogglePauseSchedule('${sc.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
-                  ${sc.paused ? "Aktifkan" : "Jeda"}
-                </button>
-                <button type="button" onclick="window.__dkEditSchedule('${sc.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700">Edit</button>
-                <button type="button" onclick="window.__dkDelSchedule('${sc.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600">Hapus</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      document.querySelectorAll(".sched-filter-btn").forEach(btn => {
-        btn.onclick = () => { schedFilter = btn.dataset.schedFilter; renderSchedules(); };
-      });
-      document.getElementById("scheduleToggleBtn").onclick = () => {
-        schedExpanded = !schedExpanded;
-        renderSchedules();
-      };
-
-      function syncSchedTypeUI(type, selectedCat = "") {
-        document.getElementById("schedType").value = type;
-        document.querySelectorAll(".sc-type-btn").forEach(btn => {
-          const act = btn.dataset.scType === type;
-          btn.className = `sc-type-btn py-2 rounded-lg text-xs font-extrabold transition ${act ? (type === "income" ? "bg-emerald-500 text-white" : "bg-rose-600 text-white") : "text-slate-500"}`;
-        });
-        const sel = document.getElementById("schedCategory");
-        sel.innerHTML = (state.categories[type] || []).map(c => `<option value="${c}" ${c === selectedCat ? "selected" : ""}>${c}</option>`).join("");
-      }
-
-      function openScheduleModal(id = null) {
-        const sc = id ? state.schedules.find(x => x.id === id) : null;
-        document.getElementById("scheduleModalTitle").textContent = sc ? "Edit Jadwal Rutin" : "Tambah Jadwal Rutin";
-        document.getElementById("schedId").value = sc ? sc.id : "";
-        document.getElementById("schedName").value = sc ? sc.name : "";
-        document.getElementById("schedAmount").value = sc ? sc.amount : "";
-        document.getElementById("schedDay").value = sc ? sc.day : "25";
-        document.getElementById("schedReminder").value = sc ? String(sc.reminderDays) : "3";
-        document.getElementById("schedStartMonth").value = sc ? sc.startMonth : "2026-12";
-        document.getElementById("schedDuration").value = sc ? sc.duration : "forever";
-        document.getElementById("schedColor").value = sc ? sc.color : "#E11D48";
-        syncSchedTypeUI(sc ? sc.type : "expense", sc ? sc.category : "");
-        renderColorSwatches("schedColorSwatches", "schedColor");
-        document.getElementById("scheduleModal").classList.remove("hidden");
-      }
-
-      document.getElementById("addScheduleBtn").onclick = () => openScheduleModal(null);
-      document.getElementById("closeScheduleModalBtn").onclick = () => document.getElementById("scheduleModal").classList.add("hidden");
-      document.getElementById("cancelScheduleBtn").onclick = () => document.getElementById("scheduleModal").classList.add("hidden");
-      document.querySelectorAll(".sc-type-btn").forEach(btn => btn.onclick = () => syncSchedTypeUI(btn.dataset.scType));
-
-      document.getElementById("scheduleForm").onsubmit = (e) => {
-        e.preventDefault();
-        const id = document.getElementById("schedId").value;
-        const payload = {
-          type: document.getElementById("schedType").value,
-          name: document.getElementById("schedName").value.trim(),
-          amount: Number(document.getElementById("schedAmount").value),
-          day: Math.min(31, Math.max(1, Number(document.getElementById("schedDay").value))),
-          category: document.getElementById("schedCategory").value,
-          reminderDays: Number(document.getElementById("schedReminder").value),
-          startMonth: document.getElementById("schedStartMonth").value || "2026-12",
-          duration: document.getElementById("schedDuration").value,
-          color: document.getElementById("schedColor").value
-        };
-        if (id) {
-          const idx = state.schedules.findIndex(x => x.id === id);
-          if (idx !== -1) state.schedules[idx] = { ...state.schedules[idx], ...payload };
-          showToast("Jadwal diperbarui & tersinkron");
-        } else {
-          state.schedules.push({ id: "sc-" + Date.now(), ...payload, paused: false });
-          showToast("Jadwal ditambahkan & tersinkron");
-        }
-        saveState();
-        document.getElementById("scheduleModal").classList.add("hidden");
-        renderSchedules();
-        renderCalendars();
-      };
-
-      // ---- RIWAYAT BERJENJANG ----
-      function renderRiwayat() {
-        const monthsView = document.getElementById("riwayatMonthsView");
-        const detailView = document.getElementById("riwayatDetailView");
-
-        if (selectedDetailMonth) {
-          monthsView.classList.add("hidden");
-          detailView.classList.remove("hidden");
-          renderMonthDetail(selectedDetailMonth);
-          return;
-        }
-        monthsView.classList.remove("hidden");
-        detailView.classList.add("hidden");
-
-        const grouped = {};
-        state.transactions.forEach(t => {
-          const ym = t.date.slice(0, 7);
-          (grouped[ym] ||= []).push(t);
-        });
-        const sortedMonths = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-        const container = document.getElementById("monthCardsContainer");
-
-        if (!sortedMonths.length) {
-          container.innerHTML = `<div class="bg-white border border-slate-200 rounded-3xl p-6 text-center text-xs text-slate-400">Belum ada riwayat transaksi.</div>`;
-          return;
-        }
-
-        container.innerHTML = sortedMonths.map(ym => {
-          const items = grouped[ym];
-          const inc = items.filter(i => i.type === "income").reduce((s, i) => s + Number(i.amount), 0);
-          const exp = items.filter(i => i.type === "expense").reduce((s, i) => s + Number(i.amount), 0);
-          const net = inc - exp;
-          return `
-            <button type="button" data-open-month="${ym}" class="w-full text-left bg-white border border-slate-200 hover:border-[#0F2544]/40 rounded-3xl p-4 shadow-sm transition space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-extrabold text-[#0F2544]">${fmtMonthName(ym)}</span>
-                <span class="text-[11px] font-bold text-slate-400">${items.length} transaksi →</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-2xl p-2.5 text-center border border-slate-100">
-                <div>
-                  <div class="text-[10px] font-bold text-slate-400 uppercase">Masuk</div>
-                  <div class="text-xs font-extrabold text-emerald-600 tabular-nums">${fmtRp(inc)}</div>
-                </div>
-                <div class="border-x border-slate-200">
-                  <div class="text-[10px] font-bold text-slate-400 uppercase">Keluar</div>
-                  <div class="text-xs font-extrabold text-rose-600 tabular-nums">${fmtRp(exp)}</div>
-                </div>
-                <div>
-                  <div class="text-[10px] font-bold text-slate-400 uppercase">Bersih</div>
-                  <div class="text-xs font-extrabold text-[#0F2544] tabular-nums">${fmtRp(net)}</div>
-                </div>
-              </div>
-            </button>
-          `;
-        }).join("");
-
-        container.querySelectorAll("[data-open-month]").forEach(btn => {
-          btn.onclick = () => {
-            selectedDetailMonth = btn.dataset.openMonth;
-            detailTypeFilter = "all";
-            renderRiwayat();
-          };
-        });
-      }
-
-      function renderMonthDetail(ym) {
-        document.getElementById("detailMonthTitle").textContent = fmtMonthName(ym);
-        const allItems = state.transactions.filter(t => t.date.slice(0, 7) === ym);
-        const inc = allItems.filter(i => i.type === "income").reduce((s, i) => s + Number(i.amount), 0);
-        const exp = allItems.filter(i => i.type === "expense").reduce((s, i) => s + Number(i.amount), 0);
-        document.getElementById("detailTrxCount").textContent = `${allItems.length} transaksi`;
-        document.getElementById("detailNetVal").textContent = fmtRp(inc - exp);
-        document.getElementById("detailIncVal").textContent = fmtRp(inc);
-        document.getElementById("detailExpVal").textContent = fmtRp(exp);
-
-        document.querySelectorAll(".detail-filter-btn").forEach(btn => {
-          const act = btn.dataset.detailFilter === detailTypeFilter;
-          const color = btn.dataset.detailFilter === "income" ? "bg-emerald-500 text-white" : btn.dataset.detailFilter === "expense" ? "bg-rose-600 text-white" : "bg-[#0F2544] text-white";
-          btn.className = `detail-filter-btn py-2 rounded-lg text-xs font-extrabold transition ${act ? color : "text-slate-500 hover:bg-slate-100"}`;
-        });
-
-        const filtered = allItems.filter(t => detailTypeFilter === "all" ? true : t.type === detailTypeFilter);
-        const byDate = {};
-        filtered.forEach(t => (byDate[t.date] ||= []).push(t));
-        const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
-        const listEl = document.getElementById("monthDetailList");
-
-        if (!dates.length) {
-          listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-3xl p-6 text-center text-xs text-slate-400">Tidak ada transaksi sesuai filter.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = dates.map(d => `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between px-1">
-              <h4 class="text-xs font-black text-[#0F2544] uppercase tracking-wider">${fmtDateLong(d)}</h4>
-              <span class="text-[10px] font-bold text-slate-400">${byDate[d].length} item</span>
-            </div>
-            <div class="space-y-2">
-              ${byDate[d].map(t => `
-                <div class="w-full bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
-                  <div class="min-w-0 flex-1">
-                    <div class="text-sm font-extrabold text-[#0F2544] truncate">${t.note || t.category}</div>
-                    <div class="text-[11px] font-medium text-slate-500 mt-0.5">${t.category}</div>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <div class="text-sm font-black tabular-nums ${t.type === "income" ? "text-emerald-600" : "text-rose-600"}">
-                      ${t.type === "income" ? "+" : "-"}${fmtRp(t.amount)}
-                    </div>
-                    <div class="flex items-center justify-end gap-2 mt-1">
-                      <button type="button" onclick="window.__dkEditTrx('${t.id}')" class="text-[11px] font-bold text-[#0F2544] hover:underline">Edit</button>
-                      <button type="button" onclick="window.__dkDelTrx('${t.id}', false)" class="text-[11px] font-bold text-rose-600 hover:underline">Hapus</button>
-                    </div>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `).join("");
-      }
-
-      document.getElementById("backToMonthsBtn").onclick = () => {
-        selectedDetailMonth = null;
-        renderRiwayat();
-      };
+          </button>`;
+      }).join("");
+    }
+    window.openMonthDetail = (mk) => { state.detailMonth = mk; state.detailFilter = "all"; syncDetailFilterBtns(); switchView("detail"); };
+    function syncDetailFilterBtns() {
       document.querySelectorAll(".detail-filter-btn").forEach(btn => {
-        btn.onclick = () => {
-          detailTypeFilter = btn.dataset.detailFilter;
-          renderMonthDetail(selectedDetailMonth);
-        };
+        const f = btn.dataset.detailFilter;
+        const active = f === state.detailFilter;
+        const c = f === "income" ? "bg-[#10B981] text-white" : f === "expense" ? "bg-[#E11D48] text-white" : "bg-[#0F2544] text-white";
+        btn.className = `detail-filter-btn py-2.5 rounded-xl text-xs font-extrabold transition ${active ? c : "text-slate-600 hover:bg-slate-100"}`;
+      });
+    }
+    document.querySelectorAll(".detail-filter-btn").forEach(btn => btn.onclick = () => { state.detailFilter = btn.dataset.detailFilter; syncDetailFilterBtns(); renderMonthDetail(); });
+    function renderMonthDetail() {
+      const mk = state.detailMonth;
+      if (!mk) return;
+      const monthItems = data.transactions.filter(t => (t.date || "").slice(0, 7) === mk);
+      const inc = monthItems.filter(i => i.type === "income").reduce((s, i) => s + Number(i.amount || 0), 0);
+      const exp = monthItems.filter(i => i.type === "expense").reduce((s, i) => s + Number(i.amount || 0), 0);
+      document.getElementById("detailMonthBadge").textContent = fmtMonthLabel(mk);
+      document.getElementById("detailCountMeta").textContent = `${monthItems.length} transaksi tercatat`;
+      document.getElementById("detailBalance").textContent = state.hideBalance ? "Rp •••••••" : fmtRp(inc - exp);
+      document.getElementById("detailIncome").textContent = state.hideBalance ? "Rp •••••••" : fmtRp(inc);
+      document.getElementById("detailExpense").textContent = state.hideBalance ? "Rp •••••••" : fmtRp(exp);
+
+      const filtered = monthItems.filter(t => state.detailFilter === "all" || t.type === state.detailFilter);
+      const wrap = document.getElementById("monthDetailGroups");
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-400">Tidak ada transaksi untuk filter ini.</div>`;
+        return;
+      }
+      const byDate = {};
+      filtered.forEach(t => { const d = t.date || todayStr; (byDate[d] ||= []).push(t); });
+      wrap.innerHTML = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).map(d => {
+        const items = byDate[d];
+        const dInc = items.filter(i => i.type === "income").reduce((s, i) => s + Number(i.amount || 0), 0);
+        const dExp = items.filter(i => i.type === "expense").reduce((s, i) => s + Number(i.amount || 0), 0);
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pt-2 pb-1.5 border-b-2 border-[#0F2544]/20">
+              <div class="flex items-center gap-2">
+                <span class="h-3 w-3 rounded-full bg-[#0F2544]"></span>
+                <span class="text-base sm:text-lg font-extrabold text-[#0F2544] tracking-tight">${fmtFullDate(d)}</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-bold tabular-nums">
+                ${dInc > 0 ? `<span class="text-[#10B981]">+${state.hideBalance ? "••" : fmtRp(dInc)}</span>` : ""}
+                ${dExp > 0 ? `<span class="text-[#E11D48]">-${state.hideBalance ? "••" : fmtRp(dExp)}</span>` : ""}
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm divide-y divide-slate-100 overflow-hidden">
+              ${items.map(t => {
+                const isInc = t.type === "income";
+                return `
+                  <div class="p-4 flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm sm:text-base font-extrabold text-[#0F2544]">${t.category || "Lainnya"}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isInc ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">${isInc ? "Pemasukan" : "Pengeluaran"}</span>
+                      </div>
+                      ${t.note ? `<div class="text-xs text-slate-500 mt-1">${t.note}</div>` : ""}
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-sm sm:text-base font-extrabold tabular-nums ${isInc ? "text-[#10B981]" : "text-[#E11D48]"}">${isInc ? "+" : "-"}${state.hideBalance ? "••••" : fmtRp(t.amount)}</div>
+                      <div class="flex items-center justify-end gap-3 mt-1.5">
+                        <button type="button" onclick="window.openEditModal('${t.id}')" class="text-xs font-bold text-[#0F2544] hover:underline">Edit</button>
+                        <button type="button" onclick="window.deleteTransaction('${t.id}')" class="text-xs font-bold text-[#E11D48] hover:underline">Hapus</button>
+                      </div>
+                    </div>
+                  </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // ---- KALENDER (Utama + Tab Kalender) ----
+    function buildCalendarHtml() {
+      const y = state.calYear, m = state.calMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) cells += `<div class="h-14 sm:h-16 rounded-xl bg-slate-50/60"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const hasInc = data.transactions.some(t => t.date === dStr && t.type === "income");
+        const hasExp = data.transactions.some(t => t.date === dStr && t.type === "expense");
+        const hasEv = data.events.some(ev => ev.date === dStr);
+        const isToday = dStr === todayStr;
+        cells += `
+          <button type="button" onclick="window.openDayDetail('${dStr}')"
+                  class="h-14 sm:h-16 rounded-xl border p-1.5 flex flex-col items-center justify-between transition ${isToday ? "border-[#0F2544] bg-[#0F2544]/5 ring-1 ring-[#0F2544]" : "border-slate-200/80 bg-white hover:border-[#10B981]"}">
+            <span class="text-xs font-extrabold ${isToday ? "text-[#0F2544]" : "text-slate-700"}">${d}</span>
+            <div class="flex items-center gap-1">
+              ${hasInc ? `<span class="w-2 h-2 rounded-full bg-[#10B981]"></span>` : ""}
+              ${hasExp ? `<span class="w-2 h-2 rounded-full bg-[#E11D48]"></span>` : ""}
+              ${hasEv ? `<span class="w-2 h-2 rounded-full bg-indigo-600"></span>` : ""}
+            </div>
+          </button>`;
+      }
+      return `
+        <div class="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="window.shiftCalMonth(-1)" class="h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-[#0F2544]">‹</button>
+            <div class="text-sm sm:text-base font-extrabold text-[#0F2544]">${MONTH_NAMES[m]} ${y}</div>
+            <button type="button" onclick="window.shiftCalMonth(1)" class="h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-[#0F2544]">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase">${DAY_LABELS.map(l => `<div>${l}</div>`).join("")}</div>
+          <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+          <div class="flex items-center justify-center gap-4 pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>Pemasukan</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#E11D48]"></span>Pengeluaran</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>Event</span>
+          </div>
+        </div>`;
+    }
+    function renderCalendars() {
+      const html = buildCalendarHtml();
+      document.getElementById("calendarHomeContainer").innerHTML = html;
+      document.getElementById("calendarTabContainer").innerHTML = html;
+    }
+    window.shiftCalMonth = (delta) => {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderCalendars();
+    };
+    window.openDayDetail = (dStr) => {
+      state.selectedCalDate = dStr;
+      document.getElementById("dayDetailTitle").textContent = fmtFullDate(dStr);
+      document.getElementById("inlineEventForm").classList.add("hidden");
+
+      const evs = data.events.filter(e => e.date === dStr);
+      document.getElementById("dayDetailEvents").innerHTML = evs.length
+        ? evs.map(e => `
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 flex items-start justify-between gap-2">
+            <div><div class="font-bold text-indigo-900">${e.title}</div>${e.note ? `<div class="text-[11px] text-indigo-700">${e.note}</div>` : ""}</div>
+            <button type="button" onclick="window.deleteEvent('${e.id}')" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Hapus</button>
+          </div>`).join("")
+        : `<div class="text-slate-400">Tidak ada event pada tanggal ini.</div>`;
+
+      const trxs = data.transactions.filter(t => t.date === dStr);
+      document.getElementById("dayDetailTrx").innerHTML = trxs.length
+        ? trxs.map(t => {
+          const isInc = t.type === "income";
+          return `
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-[#0F2544] truncate">${t.category}</div>
+                ${t.note ? `<div class="text-[11px] text-slate-500 truncate">${t.note}</div>` : ""}
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold tabular-nums ${isInc ? "text-[#10B981]" : "text-[#E11D48]"}">${isInc ? "+" : "-"}${fmtRp(t.amount)}</div>
+                <div class="flex items-center justify-end gap-2.5 mt-0.5">
+                  <button type="button" onclick="window.editFromCalendar('${t.id}')" class="text-[11px] font-bold text-[#0F2544] hover:underline">Edit</button>
+                  <button type="button" onclick="window.deleteFromCalendar('${t.id}')" class="text-[11px] font-bold text-[#E11D48] hover:underline">Hapus</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("")
+        : `<div class="text-slate-400">Belum ada transaksi pada tanggal ini.</div>`;
+
+      document.getElementById("dayDetailModal").classList.remove("hidden");
+    };
+    window.editFromCalendar = (id) => {
+      document.getElementById("dayDetailModal").classList.add("hidden");
+      window.openEditModal(id);
+    };
+    window.deleteFromCalendar = (id) => {
+      data.transactions = data.transactions.filter(t => t.id !== id);
+      saveData(); showToast("Transaksi dihapus"); renderAll();
+      window.openDayDetail(state.selectedCalDate);
+    };
+    window.deleteEvent = (id) => {
+      data.events = data.events.filter(e => e.id !== id);
+      saveData(); showToast("Event dihapus"); renderCalendars();
+      window.openDayDetail(state.selectedCalDate);
+    };
+    document.getElementById("closeDayDetailBtn").onclick = () => document.getElementById("dayDetailModal").classList.add("hidden");
+    document.getElementById("openAddEventTopBtn").onclick = () => {
+      window.openDayDetail(todayStr);
+      document.getElementById("inlineEventForm").classList.remove("hidden");
+      document.getElementById("eventTitleInput").focus();
+    };
+    document.getElementById("quickAddEventBtn").onclick = () => {
+      document.getElementById("inlineEventForm").classList.remove("hidden");
+      document.getElementById("eventTitleInput").focus();
+    };
+    document.getElementById("cancelInlineEventBtn").onclick = () => document.getElementById("inlineEventForm").classList.add("hidden");
+    document.getElementById("inlineEventForm").onsubmit = (e) => {
+      e.preventDefault();
+      data.events.push({
+        id: "ev-" + Date.now(), date: state.selectedCalDate,
+        title: document.getElementById("eventTitleInput").value.trim(),
+        note: document.getElementById("eventNoteInput").value.trim()
+      });
+      saveData(); document.getElementById("inlineEventForm").reset();
+      showToast("Event ditambahkan"); renderCalendars(); window.openDayDetail(state.selectedCalDate);
+    };
+    document.getElementById("quickAddIncomeBtn").onclick = () => {
+      document.getElementById("dayDetailModal").classList.add("hidden");
+      openAddModal("income", state.selectedCalDate);
+    };
+    document.getElementById("quickAddOutcomeBtn").onclick = () => {
+      document.getElementById("dayDetailModal").classList.add("hidden");
+      openAddModal("expense", state.selectedCalDate);
+    };
+
+    // ---- JADWAL RUTIN & TAGIHAN ----
+    function renderSchColorPicker() {
+      const current = document.getElementById("schColor").value;
+      document.getElementById("schColorPicker").innerHTML = COLOR_OPTIONS.map(hex => `
+        <button type="button" onclick="window.pickSchColor('${hex}')"
+                class="h-7 w-7 rounded-full border-2 transition ${current === hex ? "border-[#0F2544] scale-110 ring-2 ring-offset-1 ring-slate-300" : "border-white"}"
+                style="background-color:${hex}"></button>`).join("");
+    }
+    window.pickSchColor = (hex) => { document.getElementById("schColor").value = hex; renderSchColorPicker(); };
+    function syncSchCategories(type, selected = "") {
+      const list = data.categories[type] || ["Lainnya"];
+      document.getElementById("schCategory").innerHTML = list.map(c => `<option value="${c}" ${c === selected ? "selected" : ""}>${c}</option>`).join("");
+    }
+    function syncSchTypeBtns(type) {
+      document.getElementById("schType").value = type;
+      document.querySelectorAll(".sch-type-btn").forEach(b => {
+        const act = b.dataset.schType === type;
+        b.className = `sch-type-btn py-2 rounded-lg text-xs font-extrabold ${act ? (type === "income" ? "bg-[#10B981] text-white" : "bg-[#E11D48] text-white") : "text-slate-600"}`;
+      });
+      syncSchCategories(type);
+    }
+    document.querySelectorAll(".sch-type-btn").forEach(btn => btn.onclick = () => syncSchTypeBtns(btn.dataset.schType));
+
+    function renderSchedules() {
+      document.querySelectorAll(".sch-filter-btn").forEach(b => {
+        const f = b.dataset.schFilter;
+        const act = f === state.schFilter;
+        const c = f === "income" ? "bg-[#10B981] text-white" : f === "expense" ? "bg-[#E11D48] text-white" : "bg-[#0F2544] text-white";
+        b.className = `sch-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${act ? c : "text-slate-600"}`;
       });
 
-      // ---- DARK NAVY NUMPAD MODAL ----
-      function syncNumpadType(type, selectedCat = "") {
-        npType = type;
-        document.querySelectorAll(".np-type-btn").forEach(btn => {
-          const act = btn.dataset.npType === type;
-          btn.className = `np-type-btn py-2.5 rounded-xl text-xs font-extrabold transition ${act ? (type === "income" ? "bg-emerald-500 text-white shadow" : "bg-rose-600 text-white shadow") : "text-slate-300"}`;
-        });
-        const sel = document.getElementById("npCategory");
-        const cats = state.categories[type] || [];
-        sel.innerHTML = cats.map(c => `<option value="${c}" class="text-[#0F2544]" ${c === selectedCat ? "selected" : ""}>${c}</option>`).join("");
-        renderNpCatDeleteChips();
+      const filtered = data.schedules
+        .filter(s => state.schFilter === "all" || s.type === state.schFilter)
+        .sort((a, b) => daysUntilDue(a.day) - daysUntilDue(b.day));
+
+      const visible = state.schShowAll ? filtered : filtered.slice(0, 2);
+      const wrap = document.getElementById("scheduleListGrid");
+      const toggleWrap = document.getElementById("scheduleToggleWrap");
+      const toggleBtn = document.getElementById("toggleMoreSchedulesBtn");
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">Belum ada jadwal rutin pada filter ini.</div>`;
+        toggleWrap.classList.add("hidden");
+        return;
       }
 
-      function renderNpCatDeleteChips() {
-        const cats = state.categories[npType] || [];
-        document.getElementById("npCatDeleteList").innerHTML = cats.map((c, idx) => `
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold">
-            ${c}
-            ${cats.length > 1 ? `<button type="button" data-del-cat="${idx}" class="text-rose-300 hover:text-rose-200 font-black">×</button>` : ""}
-          </span>
-        `).join("");
-        document.querySelectorAll("#npCatDeleteList [data-del-cat]").forEach(btn => {
-          btn.onclick = () => {
-            state.categories[npType].splice(Number(btn.dataset.delCat), 1);
-            saveState();
-            syncNumpadType(npType);
-            syncQuickFormType(document.getElementById("quickType").value);
-          };
-        });
+      wrap.innerHTML = visible.map(s => {
+        const isInc = s.type === "income";
+        const isPaused = s.active === false;
+        const color = s.color || (isInc ? "#10B981" : "#E11D48");
+        const durText = s.duration === "forever" ? "Selamanya" : `${s.duration} bulan`;
+        return `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm overflow-hidden relative ${isPaused ? "opacity-60" : ""}" style="border-left: 5px solid ${color}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isInc ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}">${isInc ? "MASUK" : "KELUAR"}</span>
+                  <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">H-${s.reminderDays ?? 3}</span>
+                  ${isPaused ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Dijeda</span>` : ""}
+                </div>
+                <div class="text-sm font-extrabold text-[#0F2544] mt-1.5 truncate">${s.title}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Tgl ${s.day} • ${s.category} • ${durText}</div>
+              </div>
+              <div class="text-sm font-extrabold tabular-nums shrink-0 ${isInc ? "text-[#10B981]" : "text-[#E11D48]"}">${fmtRp(s.amount)}</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-3 text-xs font-bold">
+              <button type="button" onclick="window.toggleScheduleActive('${s.id}')" class="text-slate-600 hover:text-[#0F2544]">${isPaused ? "Aktifkan" : "Jeda"}</button>
+              <button type="button" onclick="window.openEditSchedule('${s.id}')" class="text-[#0F2544] hover:underline">Edit</button>
+              <button type="button" onclick="window.deleteSchedule('${s.id}')" class="text-[#E11D48] hover:underline">Hapus</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      if (filtered.length > 2) {
+        toggleWrap.classList.remove("hidden");
+        toggleBtn.textContent = state.schShowAll ? "Sembunyikan" : `Tampilkan lebih banyak (${filtered.length - 2})`;
+      } else {
+        toggleWrap.classList.add("hidden");
       }
+    }
 
-      function updateNpDisplay() {
-        const val = Number(npDigits) || 0;
-        document.getElementById("npDisplay").textContent = fmtRpRaw(val);
-      }
-
-      function openNumpadModal(type = "expense", date = TODAY_STR, editId = null) {
-        npEditingId = editId;
-        const trx = editId ? state.transactions.find(t => t.id === editId) : null;
-        document.getElementById("numpadModalTitle").textContent = trx ? "Edit Transaksi" : "Catat Transaksi";
-        npDigits = trx ? String(Math.round(trx.amount)) : "0";
-        document.getElementById("npDate").value = trx ? trx.date : date;
-        document.getElementById("npNote").value = trx ? (trx.note || "") : "";
-        document.getElementById("npCatMgrPanel").classList.add("hidden");
-        syncNumpadType(trx ? trx.type : type, trx ? trx.category : "");
-        updateNpDisplay();
-        document.getElementById("numpadModal").classList.remove("hidden");
-      }
-
-      document.getElementById("mobileAddBtn").onclick = () => openNumpadModal("expense", TODAY_STR);
-      document.getElementById("desktopAddBtn").onclick = () => openNumpadModal("expense", TODAY_STR);
-      document.getElementById("closeNumpadBtn").onclick = () => document.getElementById("numpadModal").classList.add("hidden");
-      document.querySelectorAll(".np-type-btn").forEach(btn => btn.onclick = () => syncNumpadType(btn.dataset.npType));
-      document.getElementById("toggleNpCatMgrBtn").onclick = () => document.getElementById("npCatMgrPanel").classList.toggle("hidden");
-
-      document.getElementById("npAddCatBtn").onclick = () => {
-        const name = document.getElementById("npNewCatInput").value.trim();
-        if (!name) return;
-        if (!state.categories[npType].includes(name)) {
-          state.categories[npType].push(name);
-          saveState();
-        }
-        document.getElementById("npNewCatInput").value = "";
-        syncNumpadType(npType, name);
-        syncQuickFormType(document.getElementById("quickType").value);
-        showToast(`Kategori "${name}" ditambah`);
+    document.querySelectorAll(".sch-filter-btn").forEach(btn => btn.onclick = () => { state.schFilter = btn.dataset.schFilter; renderSchedules(); });
+    document.getElementById("toggleMoreSchedulesBtn").onclick = () => { state.schShowAll = !state.schShowAll; renderSchedules(); };
+    document.getElementById("openAddScheduleBtn").onclick = () => {
+      document.getElementById("schEditId").value = "";
+      document.getElementById("schModalTitle").textContent = "Tambah Jadwal Rutin";
+      document.getElementById("schTitle").value = "";
+      document.getElementById("schAmount").value = "";
+      document.getElementById("schDay").value = "25";
+      document.getElementById("schReminder").value = "3";
+      document.getElementById("schStartMonth").value = currentMonthKey;
+      document.getElementById("schDuration").value = "forever";
+      document.getElementById("schColor").value = "#E11D48";
+      syncSchTypeBtns("expense");
+      renderSchColorPicker();
+      document.getElementById("scheduleModal").classList.remove("hidden");
+    };
+    window.openEditSchedule = (id) => {
+      const s = data.schedules.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("schEditId").value = s.id;
+      document.getElementById("schModalTitle").textContent = "Edit Jadwal Rutin";
+      syncSchTypeBtns(s.type);
+      syncSchCategories(s.type, s.category);
+      document.getElementById("schTitle").value = s.title;
+      document.getElementById("schAmount").value = s.amount;
+      document.getElementById("schDay").value = s.day;
+      document.getElementById("schReminder").value = String(s.reminderDays ?? 3);
+      document.getElementById("schStartMonth").value = s.startMonth || currentMonthKey;
+      document.getElementById("schDuration").value = s.duration || "forever";
+      document.getElementById("schColor").value = s.color || "#E11D48";
+      renderSchColorPicker();
+      document.getElementById("scheduleModal").classList.remove("hidden");
+    };
+    window.toggleScheduleActive = (id) => {
+      const s = data.schedules.find(x => x.id === id);
+      if (!s) return;
+      s.active = s.active === false ? true : false;
+      saveData(); showToast(s.active ? "Jadwal diaktifkan" : "Jadwal dijeda"); renderSchedules();
+    };
+    window.deleteSchedule = (id) => {
+      data.schedules = data.schedules.filter(x => x.id !== id);
+      saveData(); showToast("Jadwal dihapus"); renderSchedules();
+    };
+    document.getElementById("closeScheduleModalBtn").onclick = () => document.getElementById("scheduleModal").classList.add("hidden");
+    document.getElementById("cancelScheduleModalBtn").onclick = () => document.getElementById("scheduleModal").classList.add("hidden");
+    document.getElementById("scheduleForm").onsubmit = (e) => {
+      e.preventDefault();
+      const id = document.getElementById("schEditId").value;
+      const payload = {
+        type: document.getElementById("schType").value,
+        title: document.getElementById("schTitle").value.trim(),
+        amount: Number(document.getElementById("schAmount").value),
+        day: Math.min(31, Math.max(1, Number(document.getElementById("schDay").value))),
+        category: document.getElementById("schCategory").value,
+        reminderDays: Number(document.getElementById("schReminder").value),
+        startMonth: document.getElementById("schStartMonth").value || currentMonthKey,
+        duration: document.getElementById("schDuration").value,
+        color: document.getElementById("schColor").value,
+        active: true
       };
+      if (id) {
+        const idx = data.schedules.findIndex(x => x.id === id);
+        if (idx !== -1) data.schedules[idx] = { ...data.schedules[idx], ...payload };
+        showToast("Jadwal diperbarui");
+      } else {
+        data.schedules.push({ id: "sch-" + Date.now(), ...payload });
+        showToast("Jadwal rutin ditambahkan");
+      }
+      saveData(); document.getElementById("scheduleModal").classList.add("hidden"); renderSchedules();
+    };
 
-      document.querySelectorAll("[data-key]").forEach(btn => {
-        btn.onclick = () => {
-          const k = btn.dataset.key;
-          if (k === "clear") npDigits = "0";
-          else if (k === "back") npDigits = npDigits.length > 1 ? npDigits.slice(0, -1) : "0";
-          else if (npDigits.length < 12) npDigits = npDigits === "0" ? (k === "000" ? "0" : k) : npDigits + k;
-          updateNpDisplay();
-        };
+    // ---- SHARE WA ----
+    function openWaModal(title, list) {
+      const inc = list.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = list.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const text = `*DOMPET KELIX — ${title}*\n• Pemasukan: ${fmtRp(inc)}\n• Pengeluaran: ${fmtRp(exp)}\n• Saldo Bersih: ${fmtRp(inc - exp)}\n• Total Catatan: ${list.length}`;
+      document.getElementById("waTextArea").value = text;
+      document.getElementById("openWaLinkBtn").href = "https://wa.me/?text=" + encodeURIComponent(text);
+      document.getElementById("waModal").classList.remove("hidden");
+    }
+    document.getElementById("shareSummaryWaBtn").onclick = () => openWaModal(getScopeTitle(), getScopedTransactions());
+    document.getElementById("shareDetailMonthWaBtn").onclick = () => {
+      if (!state.detailMonth) return;
+      openWaModal(`Bulan ${fmtMonthLabel(state.detailMonth)}`, data.transactions.filter(t => (t.date || "").slice(0, 7) === state.detailMonth));
+    };
+    document.getElementById("closeWaModalBtn").onclick = () => document.getElementById("waModal").classList.add("hidden");
+    document.getElementById("copyWaBtn").onclick = () => {
+      document.getElementById("waTextArea").select();
+      document.execCommand("copy");
+      showToast("Ringkasan disalin!");
+    };
+
+    // ---- MODAL NUMPAD & KATEGORI ----
+    function syncModalTypeUI() {
+      const isExp = modal.type === "expense";
+      document.querySelectorAll(".trx-type-btn").forEach(btn => {
+        const act = btn.dataset.type === modal.type;
+        btn.className = act
+          ? `trx-type-btn py-2 px-3 rounded-lg text-xs font-extrabold text-white shadow-sm transition ${isExp ? "bg-[#E11D48]" : "bg-[#10B981]"}`
+          : "trx-type-btn py-2 px-3 rounded-lg text-xs font-extrabold text-slate-300 transition";
       });
-
-      document.getElementById("npSaveBtn").onclick = () => {
-        const amount = Number(npDigits) || 0;
-        if (amount <= 0) return showToast("Masukkan nominal > 0");
-        const payload = {
-          type: npType,
-          amount,
-          date: document.getElementById("npDate").value || TODAY_STR,
-          category: document.getElementById("npCategory").value,
-          note: document.getElementById("npNote").value.trim()
-        };
-        if (npEditingId) {
-          const idx = state.transactions.findIndex(t => t.id === npEditingId);
-          if (idx !== -1) state.transactions[idx] = { ...state.transactions[idx], ...payload };
-          showToast("Transaksi diperbarui");
-        } else {
-          state.transactions.push({ id: "tx-" + Date.now(), ...payload });
-          showToast("Transaksi tersimpan");
-        }
-        saveState();
-        document.getElementById("numpadModal").classList.add("hidden");
-        renderAll();
-      };
-
-      // ---- GLOBAL INLINE ACTION HOOKS ----
-      window.__dkEditTrx = (id) => openNumpadModal("expense", TODAY_STR, id);
-      window.__dkEditTrxFromDate = (id) => {
-        document.getElementById("dateDetailModal").classList.add("hidden");
-        openNumpadModal("expense", selectedDate, id);
-      };
-      window.__dkDelTrx = (id, reopenDate) => {
-        openConfirm("Hapus transaksi ini?", () => {
-          state.transactions = state.transactions.filter(t => t.id !== id);
-          saveState();
-          showToast("Transaksi dihapus");
-          renderAll();
-          if (reopenDate) openDateDetailModal(selectedDate);
-        });
-      };
-      window.__dkEditEvent = (id) => {
-        document.getElementById("dateDetailModal").classList.add("hidden");
-        openEventModal(id);
-      };
-      window.__dkDelEvent = (id) => {
-        openConfirm("Hapus event ini?", () => {
-          state.events = state.events.filter(e => e.id !== id);
-          saveState();
-          showToast("Event dihapus");
-          renderCalendars();
-          openDateDetailModal(selectedDate);
-        });
-      };
-      window.__dkEditSchedule = (id) => openScheduleModal(id);
-      window.__dkDelSchedule = (id) => {
-        openConfirm("Hapus jadwal rutin ini?", () => {
-          state.schedules = state.schedules.filter(s => s.id !== id);
-          saveState();
-          showToast("Jadwal dihapus");
-          renderSchedules();
-          renderCalendars();
-        });
-      };
-      window.__dkTogglePauseSchedule = (id) => {
-        const sc = state.schedules.find(s => s.id === id);
-        if (!sc) return;
-        sc.paused = !sc.paused;
-        saveState();
-        showToast(sc.paused ? "Jadwal dijeda" : "Jadwal diaktifkan");
-        renderSchedules();
-        renderCalendars();
-      };
-      window.__dkPostSchedule = (id, iso) => {
-        const sc = state.schedules.find(s => s.id === id);
-        if (!sc) return;
-        state.transactions.push({
-          id: "tx-" + Date.now(),
-          type: sc.type,
-          amount: Number(sc.amount),
-          date: iso,
-          category: sc.category,
-          note: sc.name
-        });
-        saveState();
-        showToast(`"${sc.name}" dicatat ke transaksi`);
-        renderAll();
-        openDateDetailModal(iso);
-      };
-
-      function renderAll() {
-        syncQuickFormType(document.getElementById("quickType").value || "expense");
-        renderHeroAndChart();
-        renderCalendars();
-        renderRiwayat();
-        renderSchedules();
+      const saveBtn = document.getElementById("saveTrxBtn");
+      saveBtn.textContent = isExp ? "Simpan Pengeluaran" : "Simpan Pemasukan";
+      saveBtn.className = `touch-btn w-full py-3.5 rounded-2xl text-white font-extrabold text-base shadow-lg transition ${isExp ? "bg-[#E11D48] hover:bg-rose-700" : "bg-[#10B981] hover:bg-emerald-600"}`;
+      renderCategoryChips();
+    }
+    function renderCategoryChips() {
+      const cats = data.categories[modal.type] || [];
+      if (!cats.includes(modal.selectedCategory)) modal.selectedCategory = cats[0] || "";
+      document.getElementById("categoryChips").innerHTML = cats.map(c => {
+        const act = c === modal.selectedCategory;
+        return `<button type="button" onclick="window.selectModalCategory('${c.replace(/'/g, "\\'")}')" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold border transition ${act ? "bg-white text-[#0F2544] border-white shadow-sm" : "bg-white/10 text-slate-200 border-white/15"}">${c}</button>`;
+      }).join("");
+    }
+    window.selectModalCategory = (name) => { modal.selectedCategory = name; renderCategoryChips(); };
+    function updateNumpadDisplay() { document.getElementById("numpadDisplay").textContent = Number(modal.amountRaw || 0).toLocaleString("id-ID"); }
+    function openAddModal(defaultType = "expense", defaultDate = todayStr) {
+      modal.editId = null; modal.type = defaultType; modal.amountRaw = "";
+      modal.selectedCategory = (data.categories[defaultType] || [])[0] || "";
+      document.getElementById("catInlineForm").classList.add("hidden");
+      document.getElementById("trxDateInput").value = defaultDate;
+      document.getElementById("trxNoteInput").value = "";
+      updateNumpadDisplay(); syncModalTypeUI();
+      document.getElementById("trxModal").classList.remove("hidden");
+    }
+    window.openEditModal = (id) => {
+      const t = data.transactions.find(x => x.id === id);
+      if (!t) return;
+      modal.editId = t.id; modal.type = t.type; modal.amountRaw = String(Math.round(Number(t.amount) || 0));
+      modal.selectedCategory = t.category || "";
+      document.getElementById("catInlineForm").classList.add("hidden");
+      document.getElementById("trxDateInput").value = t.date || todayStr;
+      document.getElementById("trxNoteInput").value = t.note || "";
+      updateNumpadDisplay(); syncModalTypeUI();
+      document.getElementById("trxModal").classList.remove("hidden");
+    };
+    document.getElementById("sidebarAddBtn").onclick = () => openAddModal();
+    document.getElementById("mobileAddBtn").onclick = () => openAddModal();
+    document.getElementById("cancelTrxModalBtn").onclick = () => document.getElementById("trxModal").classList.add("hidden");
+    document.querySelectorAll(".trx-type-btn").forEach(btn => btn.onclick = () => {
+      modal.type = btn.dataset.type; modal.selectedCategory = (data.categories[modal.type] || [])[0] || "";
+      document.getElementById("catInlineForm").classList.add("hidden"); syncModalTypeUI();
+    });
+    document.querySelectorAll(".numpad-key").forEach(btn => btn.onclick = () => {
+      const k = btn.dataset.key;
+      if (k === "backspace") modal.amountRaw = modal.amountRaw.slice(0, -1);
+      else if (modal.amountRaw.length < 12 && !(modal.amountRaw === "" && (k === "0" || k === "000"))) modal.amountRaw += k;
+      updateNumpadDisplay();
+    });
+    document.getElementById("catAddBtn").onclick = () => {
+      document.getElementById("catInlineInput").value = "";
+      document.getElementById("catInlineForm").classList.remove("hidden");
+      document.getElementById("catInlineInput").focus();
+    };
+    document.getElementById("catInlineCancelBtn").onclick = () => document.getElementById("catInlineForm").classList.add("hidden");
+    document.getElementById("catInlineSaveBtn").onclick = () => {
+      const val = document.getElementById("catInlineInput").value.trim();
+      if (!val) return;
+      const list = data.categories[modal.type];
+      if (!list.includes(val)) list.push(val);
+      modal.selectedCategory = val;
+      saveData(); document.getElementById("catInlineForm").classList.add("hidden");
+      renderCategoryChips(); syncInlineFormCategories(); showToast("Kategori ditambahkan");
+    };
+    document.getElementById("catDeleteBtn").onclick = () => {
+      const cat = modal.selectedCategory; const list = data.categories[modal.type];
+      if (!cat || list.length <= 1) return showToast("Minimal harus ada 1 kategori");
+      data.categories[modal.type] = list.filter(c => c !== cat);
+      modal.selectedCategory = data.categories[modal.type][0] || "";
+      saveData(); renderCategoryChips(); syncInlineFormCategories(); showToast("Kategori dihapus");
+    };
+    document.getElementById("saveTrxBtn").onclick = () => {
+      const amount = Number(modal.amountRaw || 0);
+      if (amount <= 0) return showToast("Masukkan nominal terlebih dahulu");
+      const date = document.getElementById("trxDateInput").value || todayStr;
+      const note = document.getElementById("trxNoteInput").value.trim();
+      const category = modal.selectedCategory || "Lainnya";
+      if (modal.editId) {
+        const idx = data.transactions.findIndex(x => x.id === modal.editId);
+        if (idx !== -1) data.transactions[idx] = { ...data.transactions[idx], type: modal.type, amount, date, category, note };
+        showToast("Transaksi diperbarui");
+      } else {
+        data.transactions.push({ id: "dk-" + Date.now(), type: modal.type, amount, date, category, note });
+        showToast(modal.type === "income" ? "Pemasukan tersimpan" : "Pengeluaran tersimpan");
       }
+      saveData(); document.getElementById("trxModal").classList.add("hidden"); renderAll();
+    };
+    window.deleteTransaction = (id) => {
+      data.transactions = data.transactions.filter(t => t.id !== id);
+      saveData(); showToast("Transaksi dihapus"); renderAll();
+    };
 
-      // INIT
-      applyViewMode();
-      switchTab("utama");
-    })();
+    function renderAll() {
+      renderBentoAndChart();
+      renderMonthSummaryList();
+      renderSchedules();
+      renderCalendars();
+      if (state.activeView === "detail") renderMonthDetail();
+    }
+
+    document.getElementById("headerTodayDate").textContent = fmtFullDate(todayStr);
+    document.getElementById("inlineDate").value = todayStr;
+    applyLayoutMode();
+    syncInlineFormCategories();
+    renderAll();
   </script>
 </body>
 </html>
