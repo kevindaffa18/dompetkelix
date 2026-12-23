@@ -895,7 +895,7 @@
 
           if (sideDot) sideDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
           if (sideTxt) sideTxt.textContent = "Terhubung Firebase";
-          if (sideSub) sideSub.innerHTML = `<span class="text-emerald-300">Cloud Sync Aktif</span>`;
+          if (sideSub) sideSub.innerHTML = `<span class="text-emerald-300">Firestore: dompet_kelix/main_state</span>`;
         } else {
           badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] sm:text-[11px] font-bold bg-rose-50 border-rose-200 text-rose-700 transition";
           badge.title = reason || "Belum terhubung ke Firebase (masih lokal)";
@@ -904,7 +904,7 @@
 
           if (sideDot) sideDot.className = "w-2 h-2 rounded-full bg-rose-400";
           if (sideTxt) sideTxt.textContent = "Lokal (Firebase Off)";
-          if (sideSub) sideSub.innerHTML = `Key: <span class="font-mono text-amber-300">${STORAGE_KEY}</span>`;
+          if (sideSub) sideSub.innerHTML = `Firestore: <span class="font-mono text-amber-300">dompet_kelix/main_state</span>`;
         }
       }
 
@@ -927,23 +927,11 @@
       }
 
       function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_STATE);
-          const parsed = JSON.parse(raw);
-          return {
-            categories: parsed.categories || structuredClone(DEFAULT_STATE.categories),
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
-            events: Array.isArray(parsed.events) ? parsed.events : []
-          };
-        } catch {
-          return structuredClone(DEFAULT_STATE);
-        }
+        return structuredClone(DEFAULT_STATE);
       }
 
       function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveToFirestore(state);
       }
 
       // Formatting Helpers
@@ -1972,10 +1960,79 @@
         renderSchedules();
       }
 
+      // ---- CLOUD FIRESTORE SYNC (REAL-TIME, TANPA LOCALSTORAGE) ----
+      const FS_COLLECTION = "dompet_kelix";
+      const FS_DOC_ID = "main_state";
+      let isFirestoreReady = false;
+      let isApplyingRemote = false;
+
+      function getDb() {
+        return window.__FIREBASE_DB__ || (window.firebase && window.firebase.firestore ? window.firebase.firestore() : null);
+      }
+
+      async function saveToFirestore(currentState) {
+        const db = getDb();
+        if (!db || isApplyingRemote) return;
+        try {
+          await db.collection(FS_COLLECTION).doc(FS_DOC_ID).set({
+            categories: currentState.categories,
+            transactions: currentState.transactions,
+            schedules: currentState.schedules,
+            events: currentState.events,
+            updatedAt: new Date().toISOString()
+          });
+          updateFirebaseStatusUI(true, "Tersinkron ke Cloud Firestore (real-time)");
+        } catch (err) {
+          console.error("Gagal simpan ke Firestore:", err);
+          updateFirebaseStatusUI(false, "Gagal tulis ke Firestore: " + (err.message || err));
+          showToast("Gagal simpan ke Firestore — cek Rules");
+        }
+      }
+
+      function initFirestoreSync() {
+        const db = getDb();
+        if (!db) {
+          updateFirebaseStatusUI(false, "Firestore SDK belum siap");
+          return;
+        }
+
+        const docRef = db.collection(FS_COLLECTION).doc(FS_DOC_ID);
+        // Listener real-time dari Firestore
+        docRef.onSnapshot(
+          (snap) => {
+            isFirestoreReady = true;
+            if (snap.exists) {
+              const data = snap.data() || {};
+              isApplyingRemote = true;
+              state = {
+                categories: data.categories || structuredClone(DEFAULT_STATE.categories),
+                transactions: Array.isArray(data.transactions) ? data.transactions : [],
+                schedules: Array.isArray(data.schedules) ? data.schedules : [],
+                events: Array.isArray(data.events) ? data.events : []
+              };
+              isApplyingRemote = false;
+              updateFirebaseStatusUI(true, "Cloud Firestore Aktif (Real-time Sync)");
+              renderAll();
+            } else {
+              // Dokumen pertama kali belum ada: seed DEFAULT_STATE ke Firestore
+              state = structuredClone(DEFAULT_STATE);
+              saveToFirestore(state);
+              renderAll();
+            }
+          },
+          (err) => {
+            console.error("Error listener Firestore:", err);
+            updateFirebaseStatusUI(false, "Error Firestore: " + (err.message || err));
+            showToast("Koneksi Firestore ditolak — cek Security Rules");
+          }
+        );
+      }
+
       // INIT
-      checkRealFirebaseConnection();
       applyViewMode();
       switchTab("utama");
+      updateFirebaseStatusUI(false, "Menghubungkan ke Cloud Firestore...");
+      initFirestoreSync();
     })();
   </script>
 </body>
