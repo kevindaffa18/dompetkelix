@@ -1480,21 +1480,22 @@
       getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const kelixFirebaseConfig = {
-      apiKey: "GANTI_API_KEY_DOMPET_KELIX",
-      authDomain: "GANTI_PROJECT_ID_DOMPET_KELIX.firebaseapp.com",
-      projectId: "GANTI_PROJECT_ID_DOMPET_KELIX",
-      storageBucket: "GANTI_PROJECT_ID_DOMPET_KELIX.firebasestorage.app",
-      messagingSenderId: "GANTI_SENDER_ID_DOMPET_KELIX",
-      appId: "GANTI_APP_ID_DOMPET_KELIX"
-    };
+    const firebaseConfig = {
+  apiKey: "AIzaSyAPkT5HsFiobRXJ3eLruP3DcIEQgSVZA2I",
+  authDomain: "dompet-kelix.firebaseapp.com",
+  projectId: "dompet-kelix",
+  storageBucket: "dompet-kelix.firebasestorage.app",
+  messagingSenderId: "939114218035",
+  appId: "1:939114218035:web:ec8ee46936df48cc861946",
+  measurementId: "G-262XLMHGTP"
+};
 
     const DOC_PATH = ["dompet_kelix_state", "v1"];
     let isRemoteUpdating = false;
     let stateRef = null;
 
     try {
-      const app = initializeApp(kelixFirebaseConfig, "dompetKelixSync");
+      const app = initializeApp(firebaseConfig, "dompetKelixSync");
       const db = getFirestore(app);
       enableIndexedDbPersistence(db).catch(() => {});
       stateRef = doc(db, DOC_PATH[0], DOC_PATH[1]);
