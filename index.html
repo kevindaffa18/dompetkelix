@@ -1472,5 +1472,86 @@
     syncInlineFormCategories();
     renderAll();
   </script>
+
+  <!-- BLOK SINKRONISASI FIRESTORE REAL-TIME (TERPISAH UNTUK DOMPET KELIX) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const kelixFirebaseConfig = {
+      apiKey: "GANTI_API_KEY_DOMPET_KELIX",
+      authDomain: "GANTI_PROJECT_ID_DOMPET_KELIX.firebaseapp.com",
+      projectId: "GANTI_PROJECT_ID_DOMPET_KELIX",
+      storageBucket: "GANTI_PROJECT_ID_DOMPET_KELIX.firebasestorage.app",
+      messagingSenderId: "GANTI_SENDER_ID_DOMPET_KELIX",
+      appId: "GANTI_APP_ID_DOMPET_KELIX"
+    };
+
+    const DOC_PATH = ["dompet_kelix_state", "v1"];
+    let isRemoteUpdating = false;
+    let stateRef = null;
+
+    try {
+      const app = initializeApp(kelixFirebaseConfig, "dompetKelixSync");
+      const db = getFirestore(app);
+      enableIndexedDbPersistence(db).catch(() => {});
+      stateRef = doc(db, DOC_PATH[0], DOC_PATH[1]);
+
+      window.syncKelixToCloud = async (payload) => {
+        if (!stateRef || isRemoteUpdating) return;
+        try {
+          await setDoc(stateRef, {
+            ...payload,
+            cloudUpdatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Gagal sync Firestore DOMPET KELIX:", err);
+        }
+      };
+
+      onSnapshot(stateRef, (snap) => {
+        if (!snap.exists()) return;
+        const remote = snap.data();
+        if (!remote || !Array.isArray(remote.transactions)) return;
+
+        isRemoteUpdating = true;
+        try {
+          const cleanPayload = {
+            categories: remote.categories || data.categories,
+            transactions: remote.transactions,
+            schedules: Array.isArray(remote.schedules) ? remote.schedules : data.schedules,
+            events: Array.isArray(remote.events) ? remote.events : data.events
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanPayload));
+          if (typeof window.applyRemoteKelixData === "function") {
+            window.applyRemoteKelixData(cleanPayload);
+          }
+        } finally {
+          isRemoteUpdating = false;
+        }
+      });
+    } catch (err) {
+      console.warn("Firestore DOMPET KELIX belum dikonfigurasi:", err);
+    }
+  </script>
+
+  <script>
+    // Sambungkan ke fungsi saveData() & renderAll() utama
+    const __origSaveData = saveData;
+    saveData = function () {
+      __origSaveData();
+      if (typeof window.syncKelixToCloud === "function") {
+        window.syncKelixToCloud(data);
+      }
+    };
+
+    window.applyRemoteKelixData = function (remotePayload) {
+      data = remotePayload;
+      renderAll();
+      showToast("Data tersinkronisasi");
+    };
+  </script>
 </body>
 </html>
