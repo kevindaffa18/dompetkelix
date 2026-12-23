@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DOMPET KELIX — Pencatatan Keuangan Pribadi</title>
+
+  <!-- iOS Standalone / PWA & Logo Dompet Kelix -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DOMPET KELIX" />
+  <meta name="theme-color" content="#0F2544" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <link rel="manifest" href="./manifest.json" />
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
@@ -179,7 +191,7 @@
       <div>
         <!-- Sidebar Brand -->
         <div class="flex items-center gap-3 mb-8 px-1">
-          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-black text-base tracking-tight text-emerald-300">DK</div>
+          <img src="./icon-192.png" alt="Logo DOMPET KELIX" class="w-10 h-10 rounded-xl border border-white/20 shadow-sm shrink-0 object-cover" />
           <div>
             <div class="font-extrabold text-base tracking-tight leading-tight">DOMPET KELIX</div>
             <div class="text-[11px] text-slate-300 font-medium">Keuangan Pribadi</div>
@@ -232,7 +244,7 @@
       <!-- STICKY TOP HEADER -->
       <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl hero-gradient text-white flex items-center justify-center font-black text-sm tracking-tight shadow-sm shrink-0">DK</div>
+          <img src="./icon-192.png" alt="Logo DOMPET KELIX" class="w-9 h-9 rounded-xl shadow-sm shrink-0 object-cover" />
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-extrabold text-[#0F2544] tracking-tight truncate">DOMPET KELIX</h1>
             <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">Pencatatan Keuangan Pribadi</p>
@@ -2026,6 +2038,20 @@
             showToast("Koneksi Firestore ditolak — cek Security Rules");
           }
         );
+      }
+
+
+      // Jaga navigasi tetap di standalone PWA iOS
+      if (window.navigator.standalone === true) {
+        document.documentElement.classList.add("ios-standalone");
+      }
+
+
+      // Registrasi Service Worker dari repo GitHub Pages (./sw.js)
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
       }
 
       // INIT
